@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advanced SVM Parameter Tuner</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
+  <style>
+    :root {
+      --color-primary: #8E2DE2;
+      --color-primary-light: #4A00E0;
+      --color-secondary: #00B4DB;
+      --color-accent: #F37335;
+      --color-accent2: #FDC830;
+      --color-accent3: #11998e;
+      --color-accent4: #38ef7d;
+      --color-accent5: #ED213A;
+      --background-dark: #0f0c29;
+      --background-light: #1a1a3a;
+      --text-light: #f8f9fa;
+      --text-lighter: #d1d1ff;
+      --card-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+      --card-shadow-hover: 0 25px 50px rgba(142, 45, 226, 0.6);
+      --transition-base: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, var(--background-dark) 0%, #24243e 100%);
+      color: var(--text-light);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .header {
+      background: linear-gradient(135deg, rgba(15, 12, 41, 0.95) 0%, rgba(26, 26, 58, 0.95) 100%);
+      padding: 1.5rem 2rem;
+      text-align: center;
+      border-bottom: 1px solid rgba(142, 45, 226, 0.5);
+      backdrop-filter: blur(15px);
+      position: relative;
+    }
+
+    .back-button {
+      position: absolute;
+      top: 1.5rem;
+      left: 2rem;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: white;
+      padding: 0.8rem 1.5rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: var(--transition-base);
+      box-shadow: 0 5px 15px rgba(142, 45, 226, 0.4);
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .back-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(142, 45, 226, 0.6);
+    }
+
+    .header h1 {
+      font-size: 2.5rem;
+      font-family: 'Montserrat', sans-serif;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-secondary), var(--color-accent));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .header p {
+      font-size: 1rem;
+      color: var(--text-lighter);
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .main-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      padding: 1.5rem;
+      max-width: 1800px;
+      margin: 0 auto;
+      min-height: calc(100vh - 120px);
+    }
+
+    .visualization-section {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 1.5rem;
+      height: calc(100vh - 120px);
+    }
+
+    .control-section {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 1.5rem;
+      height: calc(100vh - 120px);
+    }
+
+    .card {
+      background: rgba(26, 26, 58, 0.7);
+      backdrop-filter: blur(20px);
+      border-radius: 16px;
+      padding: 1.5rem;
+      border: 1px solid rgba(142, 45, 226, 0.3);
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      transition: var(--transition-base);
+    }
+
+    .card:hover {
+      box-shadow: var(--card-shadow-hover);
+      transform: translateY(-5px);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .card-title {
+      color: var(--color-primary);
+      font-size: 1.2rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .canvas-container {
+      flex: 1;
+      min-height: 300px;
+      position: relative;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(15, 12, 41, 0.9) 0%, rgba(26, 26, 58, 0.9) 100%);
+    }
+
+    /* Controls Panel */
+    .control-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .control-group-title {
+      color: var(--color-primary);
+      margin-bottom: 1rem;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .slider-container {
+      margin-bottom: 1rem;
+    }
+
+    .slider-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: var(--text-lighter);
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .slider {
+      width: 100%;
+      height: 6px;
+      border-radius: 5px;
+      background: rgba(142, 45, 226, 0.3);
+      outline: none;
+      -webkit-appearance: none;
+      margin-bottom: 0.5rem;
+    }
+
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(142, 45, 226, 0.5);
+      transition: var(--transition-base);
+    }
+
+    .slider::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .value-display {
+      background: rgba(142, 45, 226, 0.2);
+      padding: 0.5rem;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: 600;
+      color: var(--color-primary);
+      border: 1px solid rgba(142, 45, 226, 0.3);
+      font-size: 0.9rem;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: white;
+      border: none;
+      padding: 0.7rem 1.2rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition-base);
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      min-width: 120px;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 15px rgba(142, 45, 226, 0.4);
+    }
+
+    .btn:active {
+      transform: translateY(1px) !important;
+      box-shadow: 0 2px 5px rgba(142, 45, 226, 0.4) !important;
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, var(--color-accent), var(--color-accent2));
+    }
+
+    .btn-tertiary {
+      background: linear-gradient(135deg, var(--color-accent3), var(--color-accent4));
+    }
+
+    .btn-quaternary {
+      background: linear-gradient(135deg, var(--color-primary-light), var(--color-accent5));
+    }
+
+    select {
+      width: 100%;
+      padding: 0.7rem;
+      background: rgba(142, 45, 226, 0.2);
+      border: 1px solid rgba(142, 45, 226, 0.3);
+      border-radius: 8px;
+      color: var(--text-light);
+      font-family: 'Poppins', sans-serif;
+      margin-bottom: 1rem;
+      outline: none;
+      transition: var(--transition-base);
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238E2DE2'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 0.7rem center;
+      background-size: 1.2rem;
+      padding-right: 2rem;
+      font-size: 0.9rem;
+    }
+
+    select:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 2px rgba(142, 45, 226, 0.3);
+    }
+
+    select option {
+      background: var(--background-light);
+      color: var(--text-light);
+    }
+
+    /* Impact Cards */
+    .impact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .impact-card {
+      background: rgba(142, 45, 226, 0.1);
+      padding: 1rem;
+      border-radius: 12px;
+      border: 1px solid rgba(142, 45, 226, 0.2);
+      text-align: center;
+      transition: var(--transition-base);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .impact-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--card-shadow-hover);
+    }
+
+    .impact-icon {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+      color: var(--color-primary);
+    }
+
+    .impact-label {
+      font-size: 0.8rem;
+      color: var(--text-lighter);
+      margin-bottom: 0.3rem;
+    }
+
+    .impact-value {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+
+    /* Performance Metrics */
+    .metrics-container {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .metric-card {
+      background: rgba(26, 26, 58, 0.7);
+      border-radius: 12px;
+      padding: 1rem;
+      border: 1px solid rgba(142, 45, 226, 0.3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .metric-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      margin-bottom: 0.3rem;
+    }
+
+    .metric-label {
+      font-size: 0.8rem;
+      color: var(--text-lighter);
+      text-align: center;
+    }
+
+    /* Support Vectors Visualization */
+    .support-vectors {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .vector-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      opacity: 0.7;
+      transition: var(--transition-base);
+    }
+
+    .vector-dot.active {
+      background: var(--color-accent);
+      opacity: 1;
+      transform: scale(1.3);
+    }
+
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.7);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: var(--background-light);
+      padding: 2rem;
+      border-radius: 16px;
+      max-width: 800px;
+      max-height: 80vh;
+      overflow-y: auto;
+      position: relative;
+      border: 1px solid var(--color-primary);
+      box-shadow: var(--card-shadow-hover);
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--color-primary);
+      transition: var(--transition-base);
+    }
+
+    .close-modal:hover {
+      transform: rotate(90deg);
+      color: var(--color-accent);
+    }
+
+    .modal h2 {
+      color: var(--color-primary);
+      margin-bottom: 1rem;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .modal h3 {
+      color: var(--color-secondary);
+      margin: 1.5rem 0 0.5rem;
+    }
+
+    .modal p, .modal ul {
+      margin-bottom: 1rem;
+      line-height: 1.6;
+    }
+
+    .modal ul {
+      padding-left: 1.5rem;
+    }
+
+    .modal li {
+      margin-bottom: 0.5rem;
+    }
+
+    .color-key {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    .color-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .color-swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1200px) {
+      .main-container {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+      
+      .visualization-section, .control-section {
+        height: auto;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 2rem;
+        padding-top: 1rem;
+      }
+      
+      .header p {
+        font-size: 0.9rem;
+      }
+      
+      .back-button {
+        position: relative;
+        top: auto;
+        left: auto;
+        margin: 0 auto 1rem;
+        display: inline-flex;
+      }
+      
+      .impact-grid, .metrics-container {
+        grid-template-columns: 1fr;
+      }
+      
+      .card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+      
+      .modal-content {
+        width: 90%;
+        padding: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Instruction Manual Modal -->
+  <div id="instructionModal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" id="closeInstructionModal">&times;</span>
+      <h2>SVM Parameter Tuner Instruction Manual</h2>
+      
+      <h3>How It Works</h3>
+      <p>This interactive tool helps you visualize how different SVM (Support Vector Machine) parameters affect the classification boundary and model performance. Adjust the parameters and see real-time changes in the visualization.</p>
+      
+      <h3>Why It's Important</h3>
+      <p>Understanding SVM parameters is crucial for building effective machine learning models. The right parameter settings can significantly improve your model's accuracy and generalization to new data.</p>
+      
+      <h3>Kernel Types and When to Use Them</h3>
+      <ul>
+        <li><strong>Linear Kernel</strong>: Use when data is linearly separable. Simple and fast, works well with high-dimensional data.</li>
+        <li><strong>RBF (Radial Basis Function) Kernel</strong>: Default choice for non-linear data. Can handle complex relationships but may overfit if parameters aren't tuned properly.</li>
+        <li><strong>Polynomial Kernel</strong>: Useful when data has polynomial relationships. Higher degrees can model more complex curves but may overfit.</li>
+        <li><strong>Sigmoid Kernel</strong>: Similar to neural network activation functions. Can be used for binary classification problems.</li>
+      </ul>
+      
+      <h3>Key Parameters</h3>
+      <ul>
+        <li><strong>C (Regularization)</strong>: Controls trade-off between smooth decision boundary and classifying training points correctly.</li>
+        <li><strong>Gamma</strong>: Defines how far the influence of a single training example reaches (only for RBF, poly, sigmoid).</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Color Guide Modal -->
+  <div id="colorModal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" id="closeColorModal">&times;</span>
+      <h2>Color Guide</h2>
+      
+      <h3>Visualization Colors</h3>
+      <div class="color-key">
+        <div class="color-item">
+          <div class="color-swatch" style="background: #F37335;"></div>
+          <span>Class 1 Data Points</span>
+        </div>
+        <div class="color-item">
+          <div class="color-swatch" style="background: #00B4DB;"></div>
+          <span>Class -1 Data Points</span>
+        </div>
+        <div class="color-item">
+          <div class="color-swatch" style="background: #8E2DE2;"></div>
+          <span>Decision Boundary</span>
+        </div>
+        <div class="color-item">
+          <div class="color-swatch" style="background: #FDC830;"></div>
+          <span>Support Vectors</span>
+        </div>
+      </div>
+      
+      <h3>Highlighted Elements</h3>
+      <ul>
+        <li><strong>Support Vectors</strong>: The data points that define the decision boundary (shown with yellow border)</li>
+        <li><strong>Decision Boundary</strong>: The surface that separates different classes (purple area)</li>
+        <li><strong>Margin</strong>: The space between the decision boundary and the nearest data points (shown by the gradient)</li>
+      </ul>
+      
+      <h3>Performance Metrics</h3>
+      <div class="color-key">
+        <div class="color-item">
+          <div class="color-swatch" style="background: #8E2DE2;"></div>
+          <span>Accuracy</span>
+        </div>
+        <div class="color-item">
+          <div class="color-swatch" style="background: #F37335;"></div>
+          <span>Decision Margin</span>
+        </div>
+        <div class="color-item">
+          <div class="color-swatch" style="background: #00B4DB;"></div>
+          <span>Support Vector Count</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="header">
+    <a href="index.html" class="back-button">
+      <i class="fas fa-arrow-left"></i> Back to Platform
+    </a>
+    <h1>SVM Parameter Tuner</h1>
+    <p>Interactive visualization tool for understanding SVM parameters and their effects on model performance</p>
+  </div>
+
+  <div class="main-container">
+    <!-- Visualization Section -->
+    <div class="visualization-section">
+      <!-- Classification Boundary Card -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-project-diagram"></i> Classification Boundary</h3>
+          <div class="value-display" id="current-kernel">RBF Kernel</div>
+        </div>
+        <div class="canvas-container">
+          <canvas id="classification-canvas"></canvas>
+        </div>
+      </div>
+      
+      <!-- Performance Metrics Card -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-chart-line"></i> Performance Metrics</h3>
+          <div class="button-group">
+            <button class="btn btn-tertiary" id="instruction-btn">
+              <i class="fas fa-book"></i> Instructions
+            </button>
+            <button class="btn btn-quaternary" id="color-guide-btn">
+              <i class="fas fa-palette"></i> Color Guide
+            </button>
+          </div>
+        </div>
+        <div class="metrics-container">
+          <div class="metric-card">
+            <div class="metric-value" id="accuracy-value">85%</div>
+            <div class="metric-label">Classification Accuracy</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value" id="margin-value">0.75</div>
+            <div class="metric-label">Decision Margin</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value" id="sv-count">12</div>
+            <div class="metric-label">Support Vectors</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value" id="complexity-value">Medium</div>
+            <div class="metric-label">Model Complexity</div>
+          </div>
+        </div>
+        
+        <div style="margin-top: 1.5rem;">
+          <h4 class="control-group-title"><i class="fas fa-vector-square"></i> Support Vectors</h4>
+          <div class="support-vectors" id="support-vectors-container">
+            <!-- Support vector dots will be added here dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Control Section -->
+    <div class="control-section">
+      <!-- Parameter Controls Card -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-sliders-h"></i> Parameter Controls</h3>
+        </div>
+        
+        <div class="control-group">
+          <label class="slider-label">C (Regularization Parameter)</label>
+          <input type="range" id="c-slider" class="slider" min="0.1" max="10" step="0.1" value="1">
+          <div class="value-display" id="c-value">1.0</div>
+        </div>
+        
+        <div class="control-group">
+          <label class="slider-label">Gamma (Kernel Coefficient)</label>
+          <input type="range" id="gamma-slider" class="slider" min="0.01" max="5" step="0.01" value="1">
+          <div class="value-display" id="gamma-value">1.0</div>
+        </div>
+        
+        <div class="control-group">
+          <label class="slider-label">Kernel Type</label>
+          <select id="kernel-select">
+            <option value="rbf">RBF (Radial Basis Function)</option>
+            <option value="linear">Linear</option>
+            <option value="poly">Polynomial (Degree 3)</option>
+            <option value="sigmoid">Sigmoid</option>
+          </select>
+        </div>
+        
+        <div class="control-group">
+          <label class="slider-label">Data Complexity</label>
+          <input type="range" id="complexity-slider" class="slider" min="1" max="5" step="1" value="2">
+          <div class="value-display" id="complexity-display">Medium</div>
+        </div>
+        
+        <div class="button-group">
+          <button class="btn" id="generate-data-btn">
+            <i class="fas fa-random"></i> New Data
+          </button>
+          <button class="btn btn-secondary" id="optimize-btn">
+            <i class="fas fa-magic"></i> Auto-Tune
+          </button>
+        </div>
+      </div>
+      
+      <!-- Parameter Impact Card -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-wave-square"></i> Parameter Impact</h3>
+        </div>
+        
+        <div class="canvas-container">
+          <canvas id="parameter-impact-chart"></canvas>
+        </div>
+        
+        <div style="margin-top: 1.5rem;">
+          <h4 class="control-group-title"><i class="fas fa-lightbulb"></i> Key Insights</h4>
+          <div class="impact-grid">
+            <div class="impact-card">
+              <div class="impact-icon"><i class="fas fa-expand-arrows-alt"></i></div>
+              <div class="impact-label">Boundary Flexibility</div>
+              <div class="impact-value" id="boundary-flexibility">Medium</div>
+            </div>
+            <div class="impact-card">
+              <div class="impact-icon"><i class="fas fa-shield-alt"></i></div>
+              <div class="impact-label">Regularization</div>
+              <div class="impact-value" id="regularization-strength">Medium</div>
+            </div>
+            <div class="impact-card">
+              <div class="impact-icon"><i class="fas fa-ruler-combined"></i></div>
+              <div class="impact-label">Margin Size</div>
+              <div class="impact-value" id="margin-size">Medium</div>
+            </div>
+            <div class="impact-card">
+              <div class="impact-icon"><i class="fas fa-atom"></i></div>
+              <div class="impact-label">Kernel Influence</div>
+              <div class="impact-value" id="kernel-influence">Medium</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Global variables
+    let classificationCanvas, classificationCtx;
+    let impactChart;
+    let dataPoints = [];
+    let supportVectors = [];
+    let currentParams = {
+      c: 1.0,
+      gamma: 1.0,
+      kernel: 'rbf',
+      complexity: 2
+    };
+    let performanceMetrics = {
+      accuracy: 0.85,
+      margin: 0.75,
+      svCount: 12,
+      modelComplexity: 'Medium'
+    };
+
+    // Initialize canvases
+    function initCanvases() {
+      // Classification canvas
+      classificationCanvas = document.getElementById('classification-canvas');
+      classificationCtx = classificationCanvas.getContext('2d');
+      
+      // Set canvas dimensions
+      const container = classificationCanvas.parentElement;
+      classificationCanvas.width = container.clientWidth;
+      classificationCanvas.height = container.clientHeight;
+      
+      // Impact chart canvas
+      const impactCanvas = document.getElementById('parameter-impact-chart');
+      impactChart = new Chart(impactCanvas, {
+        type: 'radar',
+        data: {
+          labels: ['Flexibility', 'Generalization', 'Fit to Data', 'Margin Size', 'Robustness'],
+          datasets: [{
+            label: 'Parameter Impact',
+            data: [5, 5, 5, 5, 5],
+            backgroundColor: 'rgba(142, 45, 226, 0.2)',
+            borderColor: '#8E2DE2',
+            pointBackgroundColor: '#8E2DE2',
+            pointBorderColor: '#fff',
+            pointHoverBackgroundColor: '#fff',
+            pointHoverBorderColor: '#8E2DE2',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              angleLines: {
+                color: 'rgba(142, 45, 226, 0.2)'
+              },
+              suggestedMin: 0,
+              suggestedMax: 10,
+              ticks: {
+                display: false,
+                stepSize: 2
+              },
+              grid: {
+                color: 'rgba(142, 45, 226, 0.1)'
+              },
+              pointLabels: {
+                color: '#d1d1ff',
+                font: {
+                  size: 10
+                }
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const label = context.dataset.label || '';
+                  const value = context.raw;
+                  let description = '';
+                  
+                  switch(context.label) {
+                    case 'Flexibility':
+                      description = value > 7 ? 'Highly flexible boundary' : 
+                                 value < 3 ? 'Rigid boundary' : 
+                                 'Moderate flexibility';
+                      break;
+                    case 'Generalization':
+                      description = value > 7 ? 'Excellent generalization' : 
+                                 value < 3 ? 'Poor generalization' : 
+                                 'Good generalization';
+                      break;
+                    case 'Fit to Data':
+                      description = value > 7 ? 'Very tight fit' : 
+                                 value < 3 ? 'Loose fit' : 
+                                 'Balanced fit';
+                      break;
+                    case 'Margin Size':
+                      description = value > 7 ? 'Very small margin' : 
+                                 value < 3 ? 'Very large margin' : 
+                                 'Moderate margin';
+                      break;
+                    case 'Robustness':
+                      description = value > 7 ? 'Highly sensitive' : 
+                                 value < 3 ? 'Very robust' : 
+                                 'Moderately robust';
+                      break;
+                  }
+                  
+                  return `${label}: ${value}/10 - ${description}`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // Generate synthetic data points
+    function generateData() {
+      dataPoints = [];
+      supportVectors = [];
+      const numPoints = 100;
+      const centerX = classificationCanvas.width / 2;
+      const centerY = classificationCanvas.height / 2;
+      const baseRadius = 80;
+      const complexityFactor = currentParams.complexity * 20;
+      
+      // Generate points in circular pattern with complexity-based noise
+      for (let i = 0; i < numPoints; i++) {
+        const angle = (i / numPoints) * 2 * Math.PI;
+        const radius = baseRadius + Math.random() * 60;
+        const noiseX = (Math.random() - 0.5) * complexityFactor;
+        const noiseY = (Math.random() - 0.5) * complexityFactor;
+        
+        const x = centerX + Math.cos(angle) * radius + noiseX;
+        const y = centerY + Math.sin(angle) * radius + noiseY;
+        
+        // Determine class based on quadrant with some randomness
+        let class_;
+        if (currentParams.complexity <= 2) {
+          // Simple separation for low complexity
+          class_ = (x - centerX) * (y - centerY) > 0 ? 1 : -1;
+        } else {
+          // More complex separation pattern
+          const distFromCenter = Math.sqrt(Math.pow(x - centerX, 2) + Math.pow(y - centerY, 2));
+          class_ = Math.sin(angle * 2) * distFromCenter > 0 ? 1 : -1;
+        }
+        
+        // Add some random noise to class assignment
+        if (Math.random() < 0.1 * currentParams.complexity) {
+          class_ *= -1;
+        }
+        
+        dataPoints.push({ x, y, class: class_ });
+        
+        // Randomly select some points as support vectors
+        if (Math.random() < 0.15) {
+          supportVectors.push({ x, y, class: class_ });
+        }
+      }
+      
+      // Update support vectors display
+      updateSupportVectorsDisplay();
+      
+      // Update performance metrics (simulated)
+      updatePerformanceMetrics();
+    }
+
+    // Update the support vectors visualization
+    function updateSupportVectorsDisplay() {
+      const container = document.getElementById('support-vectors-container');
+      container.innerHTML = '';
+      
+      // Create dots for all data points (simplified visualization)
+      for (let i = 0; i < 50; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'vector-dot';
+        
+        // Randomly make some dots "active" support vectors
+        if (i < supportVectors.length / 2) {
+          dot.classList.add('active');
+        }
+        
+        container.appendChild(dot);
+      }
+      
+      // Update count display
+      document.getElementById('sv-count').textContent = supportVectors.length;
+    }
+
+    // Simulate performance metrics based on parameters
+    function updatePerformanceMetrics() {
+      // Accuracy - influenced by C and gamma
+      const accuracyBase = 0.7 + (0.3 / currentParams.complexity);
+      const accuracyVariation = 0.1 * Math.sin(currentParams.c) + 0.1 * Math.cos(currentParams.gamma);
+      performanceMetrics.accuracy = Math.min(0.98, Math.max(0.6, accuracyBase + accuracyVariation));
+      
+      // Margin - inversely related to C
+      performanceMetrics.margin = (1.5 / currentParams.c).toFixed(2);
+      
+      // Model complexity - combination of C and gamma
+      const complexityScore = currentParams.c * 0.4 + currentParams.gamma * 0.6;
+      if (complexityScore > 3) {
+        performanceMetrics.modelComplexity = 'High';
+      } else if (complexityScore < 1.5) {
+        performanceMetrics.modelComplexity = 'Low';
+      } else {
+        performanceMetrics.modelComplexity = 'Medium';
+      }
+      
+      // Update UI
+      document.getElementById('accuracy-value').textContent = `${Math.round(performanceMetrics.accuracy * 100)}%`;
+      document.getElementById('margin-value').textContent = performanceMetrics.margin;
+      document.getElementById('complexity-value').textContent = performanceMetrics.modelComplexity;
+    }
+
+    // Draw the classification visualization
+    function drawClassification() {
+      // Clear canvas
+      classificationCtx.clearRect(0, 0, classificationCanvas.width, classificationCanvas.height);
+      
+      // Draw grid
+      drawGrid();
+      
+      // Draw decision boundary
+      drawDecisionBoundary();
+      
+      // Draw data points
+      drawDataPoints();
+      
+      // Draw support vectors
+      drawSupportVectors();
+      
+      // Update parameter impact visualization
+      updateParameterImpact();
+    }
+
+    // Draw background grid
+    function drawGrid() {
+      classificationCtx.strokeStyle = 'rgba(142, 45, 226, 0.1)';
+      classificationCtx.lineWidth = 1;
+      
+      const gridSize = 50;
+      const width = classificationCanvas.width;
+      const height = classificationCanvas.height;
+      
+      for (let x = 0; x <= width; x += gridSize) {
+        classificationCtx.beginPath();
+        classificationCtx.moveTo(x, 0);
+        classificationCtx.lineTo(x, height);
+        classificationCtx.stroke();
+      }
+      
+      for (let y = 0; y <= height; y += gridSize) {
+        classificationCtx.beginPath();
+        classificationCtx.moveTo(0, y);
+        classificationCtx.lineTo(width, y);
+        classificationCtx.stroke();
+      }
+    }
+
+    // Draw the decision boundary based on current parameters
+    function drawDecisionBoundary() {
+      const centerX = classificationCanvas.width / 2;
+      const centerY = classificationCanvas.height / 2;
+      
+      // Create gradient for boundary fill
+      const gradient = classificationCtx.createRadialGradient(
+        centerX, centerY, 50,
+        centerX, centerY, 200
+      );
+      gradient.addColorStop(0, 'rgba(142, 45, 226, 0.3)');
+      gradient.addColorStop(1, 'rgba(74, 0, 224, 0.1)');
+      
+      classificationCtx.fillStyle = gradient;
+      classificationCtx.strokeStyle = '#8E2DE2';
+      classificationCtx.lineWidth = 3;
+      
+      // Draw different boundary types based on kernel
+      classificationCtx.beginPath();
+      
+      if (currentParams.kernel === 'linear') {
+        // Linear boundary - just a diagonal line
+        classificationCtx.moveTo(50, 50);
+        classificationCtx.lineTo(classificationCanvas.width - 50, classificationCanvas.height - 50);
+      } else if (currentParams.kernel === 'poly') {
+        // Polynomial boundary - wavy pattern
+        for (let x = 50; x < classificationCanvas.width - 50; x += 5) {
+          const y = centerY + Math.sin(x / 50) * 80;
+          if (x === 50) {
+            classificationCtx.moveTo(x, y);
+          } else {
+            classificationCtx.lineTo(x, y);
+          }
+        }
+      } else if (currentParams.kernel === 'sigmoid') {
+        // Sigmoid boundary - S-shaped curve
+        for (let x = 50; x < classificationCanvas.width - 50; x += 5) {
+          const normalizedX = (x - centerX) / 100;
+          const sigmoid = 1 / (1 + Math.exp(-normalizedX * currentParams.gamma * 2));
+          const y = centerY + (sigmoid - 0.5) * 150;
+          if (x === 50) {
+            classificationCtx.moveTo(x, y);
+          } else {
+            classificationCtx.lineTo(x, y);
+          }
+        }
+      } else {
+        // RBF boundary - circular with complexity
+        for (let angle = 0; angle <= Math.PI * 2; angle += 0.1) {
+          const radius = 100 + Math.sin(angle * currentParams.gamma * 2) * 40;
+          const x = centerX + Math.cos(angle) * radius;
+          const y = centerY + Math.sin(angle) * radius;
+          if (angle === 0) {
+            classificationCtx.moveTo(x, y);
+          } else {
+            classificationCtx.lineTo(x, y);
+          }
+        }
+        classificationCtx.closePath();
+      }
+      
+      classificationCtx.fill();
+      classificationCtx.stroke();
+    }
+
+    // Draw all data points
+    function drawDataPoints() {
+      dataPoints.forEach(point => {
+        classificationCtx.beginPath();
+        classificationCtx.arc(point.x, point.y, 5, 0, Math.PI * 2);
+        classificationCtx.fillStyle = point.class > 0 ? '#F37335' : '#00B4DB';
+        classificationCtx.fill();
+        classificationCtx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+        classificationCtx.lineWidth = 1;
+        classificationCtx.stroke();
+      });
+    }
+
+    // Draw support vectors with special marking
+    function drawSupportVectors() {
+      supportVectors.forEach(point => {
+        classificationCtx.beginPath();
+        classificationCtx.arc(point.x, point.y, 7, 0, Math.PI * 2);
+        classificationCtx.strokeStyle = '#FDC830';
+        classificationCtx.lineWidth = 3;
+        classificationCtx.stroke();
+      });
+    }
+
+    // Update the parameter impact radar chart
+    function updateParameterImpact() {
+      // Calculate impact values based on parameters
+      const flexibility = 3 + (currentParams.c * 0.5) + (currentParams.gamma * 1.2);
+      const generalization = 8 - (currentParams.c * 0.4) - (currentParams.gamma * 0.8);
+      const fitToData = 2 + (currentParams.c * 0.6) + (currentParams.gamma * 1.1);
+      const marginSize = 8 - (currentParams.c * 0.7) - (currentParams.gamma * 0.5);
+      const robustness = 7 - (currentParams.c * 0.3) - (currentParams.gamma * 0.9);
+      
+      // Update radar chart
+      impactChart.data.datasets[0].data = [
+        Math.min(10, flexibility),
+        Math.min(10, generalization),
+        Math.min(10, fitToData),
+        Math.min(10, marginSize),
+        Math.min(10, robustness)
+      ];
+      impactChart.update();
+      
+      // Update impact cards
+      document.getElementById('boundary-flexibility').textContent = 
+        flexibility > 7 ? 'High' : flexibility < 4 ? 'Low' : 'Medium';
+      
+      document.getElementById('regularization-strength').textContent = 
+        currentParams.c > 5 ? 'Weak' : currentParams.c < 0.5 ? 'Strong' : 'Medium';
+      
+      document.getElementById('margin-size').textContent = 
+        marginSize > 7 ? 'Large' : marginSize < 4 ? 'Small' : 'Medium';
+      
+      document.getElementById('kernel-influence').textContent = 
+        currentParams.gamma > 3 ? 'High' : currentParams.gamma < 0.5 ? 'Low' : 'Medium';
+    }
+
+    // Modal control functions
+    function setupModals() {
+      const instructionModal = document.getElementById('instructionModal');
+      const colorModal = document.getElementById('colorModal');
+      const instructionBtn = document.getElementById('instruction-btn');
+      const colorGuideBtn = document.getElementById('color-guide-btn');
+      const closeInstructionModal = document.getElementById('closeInstructionModal');
+      const closeColorModal = document.getElementById('closeColorModal');
+
+      instructionBtn.addEventListener('click', () => {
+        instructionModal.style.display = 'flex';
+      });
+
+      colorGuideBtn.addEventListener('click', () => {
+        colorModal.style.display = 'flex';
+      });
+
+      closeInstructionModal.addEventListener('click', () => {
+        instructionModal.style.display = 'none';
+      });
+
+      closeColorModal.addEventListener('click', () => {
+        colorModal.style.display = 'none';
+      });
+
+      window.addEventListener('click', (event) => {
+        if (event.target === instructionModal) {
+          instructionModal.style.display = 'none';
+        }
+        if (event.target === colorModal) {
+          colorModal.style.display = 'none';
+        }
+      });
+    }
+
+    // Initialize the application
+    function init() {
+      initCanvases();
+      generateData();
+      drawClassification();
+      updateParameterImpact();
+      setupModals();
+      
+      // Set up event listeners
+      document.getElementById('c-slider').addEventListener('input', (e) => {
+        currentParams.c = parseFloat(e.target.value);
+        document.getElementById('c-value').textContent = currentParams.c.toFixed(1);
+        drawClassification();
+        updatePerformanceMetrics();
+        updateParameterImpact();
+      });
+      
+      document.getElementById('gamma-slider').addEventListener('input', (e) => {
+        currentParams.gamma = parseFloat(e.target.value);
+        document.getElementById('gamma-value').textContent = currentParams.gamma.toFixed(2);
+        drawClassification();
+        updatePerformanceMetrics();
+        updateParameterImpact();
+      });
+      
+      document.getElementById('kernel-select').addEventListener('change', (e) => {
+        currentParams.kernel = e.target.value;
+        const kernelNames = {
+          'rbf': 'RBF',
+          'linear': 'Linear',
+          'poly': 'Polynomial',
+          'sigmoid': 'Sigmoid'
+        };
+        document.getElementById('current-kernel').textContent = 
+          `${kernelNames[currentParams.kernel]} Kernel`;
+        drawClassification();
+        updateParameterImpact();
+      });
+      
+      document.getElementById('complexity-slider').addEventListener('input', (e) => {
+        currentParams.complexity = parseInt(e.target.value);
+        const complexityLabels = ['Very Simple', 'Simple', 'Medium', 'Complex', 'Very Complex'];
+        document.getElementById('complexity-display').textContent = complexityLabels[currentParams.complexity - 1];
+        generateData();
+        drawClassification();
+        updateParameterImpact();
+      });
+      
+      document.getElementById('generate-data-btn').addEventListener('click', (e) => {
+        e.preventDefault();
+        generateData();
+        drawClassification();
+        updateParameterImpact();
+      });
+      
+      document.getElementById('optimize-btn').addEventListener('click', (e) => {
+        e.preventDefault();
+        
+        // Auto-optimization based on kernel type
+        switch(currentParams.kernel) {
+          case 'linear':
+            currentParams.c = 0.5 + (currentParams.complexity * 0.2);
+            currentParams.gamma = 0.1; // Not used in linear kernel
+            break;
+          case 'poly':
+            currentParams.c = 1 + (currentParams.complexity * 0.3);
+            currentParams.gamma = 0.3 + (currentParams.complexity * 0.2);
+            break;
+          case 'sigmoid':
+            currentParams.c = 0.8 + (currentParams.complexity * 0.4);
+            currentParams.gamma = 0.5 + (currentParams.complexity * 0.3);
+            break;
+          default: // RBF
+            currentParams.c = 1 + (currentParams.complexity * 0.5);
+            currentParams.gamma = 0.5 + (currentParams.complexity * 0.3);
+        }
+        
+        // Update UI
+        document.getElementById('c-slider').value = currentParams.c;
+        document.getElementById('gamma-slider').value = currentParams.gamma;
+        document.getElementById('c-value').textContent = currentParams.c.toFixed(1);
+        document.getElementById('gamma-value').textContent = currentParams.gamma.toFixed(2);
+        
+        drawClassification();
+        updatePerformanceMetrics();
+        updateParameterImpact();
+      });
+      
+      // Handle window resize
+      window.addEventListener('resize', () => {
+        initCanvases();
+        drawClassification();
+      });
+    }
+
+    // Start the application
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

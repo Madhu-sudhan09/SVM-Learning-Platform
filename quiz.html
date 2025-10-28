@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Support Vector Machines Quiz | SVM Learning Platform</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --color-primary: #8E2DE2;
+      --color-primary-light: #4A00E0;
+      --color-secondary: #00B4DB;
+      --color-accent: #F37335;
+      --color-accent2: #FDC830;
+      --color-accent3: #11998e;
+      --color-accent4: #38ef7d;
+      --color-accent5: #ED213A;
+      --background-dark: #0f0c29;
+      --background-light: #1a1a3a;
+      --text-light: #f8f9fa;
+      --text-lighter: #d1d1ff;
+      --card-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+      --card-shadow-hover: 0 25px 50px rgba(142, 45, 226, 0.6);
+      --transition-base: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, var(--background-dark) 0%, #24243e 100%);
+      color: var(--text-light);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    .header {
+      background: linear-gradient(135deg, rgba(15, 12, 41, 0.95) 0%, rgba(26, 26, 58, 0.95) 100%);
+      padding: 2rem;
+      text-align: center;
+      border-bottom: 1px solid rgba(142, 45, 226, 0.5);
+      backdrop-filter: blur(15px);
+    }
+
+    .back-button {
+      position: absolute;
+      top: 2rem;
+      left: 2rem;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: white;
+      padding: 1rem 2rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: var(--transition-base);
+      box-shadow: 0 10px 20px rgba(142, 45, 226, 0.5);
+    }
+
+    .back-button:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(142, 45, 226, 0.7);
+    }
+
+    .header h1 {
+      font-size: 3rem;
+      font-family: 'Montserrat', sans-serif;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-secondary), var(--color-accent));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1rem;
+    }
+
+    .header p {
+      font-size: 1.2rem;
+      color: var(--text-lighter);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Quiz container styles */
+    .container {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      animation: fadeIn 0.8s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .quiz-container {
+      background: rgba(26, 26, 58, 0.7);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 2.5rem;
+      margin-top: 1.5rem;
+      border: 1px solid rgba(142, 45, 226, 0.4);
+      box-shadow: var(--card-shadow);
+      transition: var(--transition-base);
+      transform: translateY(0);
+    }
+
+    .quiz-container:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--card-shadow-hover);
+    }
+
+    /* Level Selection Styles */
+    .level-selector {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    
+    .level-btn {
+      padding: 0.85rem 1.75rem;
+      margin: 0.75rem;
+      border: 2px solid var(--color-primary);
+      border-radius: 8px;
+      background: rgba(26, 26, 58, 0.7);
+      color: var(--color-primary);
+      cursor: pointer;
+      transition: var(--transition-base);
+      font-weight: 600;
+      min-width: 180px;
+      display: inline-block;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .level-btn:hover {
+      background: var(--color-primary);
+      color: white;
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 7px 14px rgba(142, 45, 226, 0.3);
+    }
+    
+    .level-btn:active {
+      transform: translateY(1px);
+    }
+    
+    .level-btn.active {
+      background: var(--color-primary);
+      color: white;
+    }
+    
+    .level-btn::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 5px;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.5);
+      opacity: 0;
+      border-radius: 100%;
+      transform: scale(1, 1) translate(-50%);
+      transform-origin: 50% 50%;
+    }
+    
+    .level-btn:focus:not(:active)::after {
+      animation: ripple 0.6s ease-out;
+    }
+    
+    @keyframes ripple {
+      0% { transform: scale(0, 0); opacity: 0.5; }
+      100% { transform: scale(20, 20); opacity: 0; }
+    }
+    
+    .badge {
+      display: inline-block;
+      background: var(--color-accent3);
+      color: white;
+      padding: 0.3rem 0.9rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      margin-left: 0.5rem;
+      font-weight: bold;
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    
+    .locked-badge {
+      background: var(--color-accent5);
+      animation: none;
+    }
+    
+    .level-description {
+      margin-top: 1.25rem;
+      padding: 1.25rem;
+      background: rgba(142, 45, 226, 0.1);
+      border-radius: 10px;
+      display: none;
+      animation: slideDown 0.4s ease;
+    }
+    
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .level-card {
+      border: 1px solid rgba(142, 45, 226, 0.3);
+      border-radius: 12px;
+      padding: 1.75rem;
+      margin: 1.25rem 0;
+      transition: var(--transition-base);
+      background: rgba(26, 26, 58, 0.7);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .level-card:hover {
+      border-color: var(--color-primary);
+      box-shadow: 0 10px 20px rgba(142, 45, 226, 0.15);
+      transform: translateY(-5px);
+    }
+    
+    .level-card h3 {
+      margin-top: 0;
+      color: var(--color-primary);
+      font-size: 1.4rem;
+    }
+    
+    .level-card.unlocked {
+      border-left: 5px solid var(--color-accent3);
+    }
+    
+    .level-card.locked {
+      opacity: 0.85;
+    }
+    
+    .level-card.locked:hover {
+      transform: none;
+      box-shadow: none;
+      border-color: rgba(142, 45, 226, 0.3);
+    }
+    
+    /* Quiz Content Styles */
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.75rem;
+      animation: fadeIn 0.6s ease;
+    }
+
+    .progress-container {
+      margin-bottom: 2.25rem;
+      animation: fadeIn 0.7s ease;
+    }
+
+    .progress-bar {
+      height: 12px;
+      background: rgba(142, 45, 226, 0.2);
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .progress {
+      height: 100%;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+      width: 0%;
+      transition: width 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+      position: relative;
+    }
+
+    .progress::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(
+          to right, 
+          rgba(255,255,255,0.1) 0%, 
+          rgba(255,255,255,0.5) 50%, 
+          rgba(255,255,255,0.1) 100%
+      );
+      background-size: 200% auto;
+      animation: shimmer 1.5s infinite linear;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    .question-container {
+      margin-bottom: 2.5rem;
+      min-height: 220px;
+      animation: fadeIn 0.8s ease;
+    }
+
+    .question {
+      font-size: 1.3rem;
+      margin-bottom: 1.75rem;
+      line-height: 1.6;
+      font-weight: 500;
+      animation: fadeIn 0.9s ease;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      animation: fadeIn 1s ease;
+    }
+
+    .option {
+      padding: 1.25rem;
+      border: 2px solid rgba(142, 45, 226, 0.3);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: var(--transition-base);
+      position: relative;
+      background: rgba(15, 12, 41, 0.8);
+    }
+
+    .option:hover {
+      border-color: var(--color-primary);
+      background: rgba(142, 45, 226, 0.2);
+      transform: translateX(5px);
+    }
+
+    .option.selected {
+      border-color: var(--color-primary);
+      background: rgba(142, 45, 226, 0.3);
+      box-shadow: 0 4px 8px rgba(142, 45, 226, 0.15);
+    }
+
+    .option.correct {
+      border-color: var(--color-accent3);
+      background: rgba(56, 239, 125, 0.1);
+      animation: correctPulse 0.6s ease;
+    }
+
+    @keyframes correctPulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
+    .option.wrong {
+      border-color: var(--color-accent5);
+      background: rgba(237, 33, 58, 0.1);
+      animation: shake 0.5s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-5px); }
+      40%, 80% { transform: translateX(5px); }
+    }
+
+    .feedback {
+      margin-top: 1.75rem;
+      padding: 1.25rem;
+      border-radius: 10px;
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .correct-feedback {
+      background: rgba(56, 239, 125, 0.1);
+      border-left: 4px solid var(--color-accent3);
+    }
+
+    .wrong-feedback {
+      background: rgba(237, 33, 58, 0.1);
+      border-left: 4px solid var(--color-accent5);
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2.5rem;
+      animation: fadeIn 1.1s ease;
+    }
+
+    button {
+      padding: 0.85rem 1.75rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: var(--color-primary);
+      color: white;
+      transition: var(--transition-base);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 6px rgba(142, 45, 226, 0.2);
+    }
+
+    button:hover {
+      background: var(--color-primary-light);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 10px rgba(142, 45, 226, 0.3);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      background: #555;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .result-container {
+      text-align: center;
+      padding: 2.5rem;
+      display: none;
+      animation: fadeIn 0.8s ease;
+    }
+
+    .score {
+      font-size: 3.5rem;
+      font-weight: bold;
+      color: var(--color-primary);
+      margin: 1.5rem 0;
+      text-shadow: 0 3px 6px rgba(142, 45, 226, 0.2);
+      animation: bounceIn 0.8s ease;
+    }
+
+    @keyframes bounceIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      60% { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+
+    .quiz-icon {
+      margin-bottom: 1.25rem;
+      font-size: 1.75rem;
+      color: var(--color-primary);
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* Streak Counter */
+    .streak-container {
+      position: fixed;
+      top: 25px;
+      right: 25px;
+      background: rgba(26, 26, 58, 0.7);
+      border-radius: 50px;
+      padding: 0.6rem 1.25rem;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      align-items: center;
+      z-index: 100;
+      animation: slideInRight 0.5s ease;
+      border: 1px solid rgba(142, 45, 226, 0.3);
+    }
+    
+    @keyframes slideInRight {
+      from { transform: translateX(100px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    
+    .streak-count {
+      font-weight: bold;
+      margin-left: 0.5rem;
+      color: var(--color-primary);
+      font-size: 1.1rem;
+    }
+    
+    /* Timer */
+    .timer-container {
+      position: fixed;
+      top: 25px;
+      left: 25px;
+      background: rgba(26, 26, 58, 0.7);
+      border-radius: 50px;
+      padding: 0.6rem 1.25rem;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      align-items: center;
+      z-index: 100;
+      animation: slideInLeft 0.5s ease;
+      border: 1px solid rgba(142, 45, 226, 0.3);
+    }
+    
+    @keyframes slideInLeft {
+      from { transform: translateX(-100px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    
+    .timer {
+      font-weight: bold;
+      margin-left: 0.5rem;
+      color: var(--color-primary);
+      font-size: 1.1rem;
+    }
+    
+    /* Confetti */
+    .confetti {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      background-color: var(--color-primary);
+      top: -10px;
+      z-index: 999;
+      border-radius: 50%;
+      opacity: 0.8;
+    }
+    
+    /* Floating particles */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+    
+    .particle {
+      position: absolute;
+      background: rgba(142, 45, 226, 0.2);
+      border-radius: 50%;
+      animation: floatParticle linear infinite;
+    }
+    
+    @keyframes floatParticle {
+      0% {
+          transform: translateY(0) rotate(0deg);
+          opacity: 1;
+      }
+      100% {
+          transform: translateY(-1000px) rotate(720deg);
+          opacity: 0;
+      }
+    }
+    
+    /* Unlock animation */
+    @keyframes unlock {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+    
+    .unlock-animation {
+      animation: unlock 0.6s ease;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .container {
+          padding: 0 1rem;
+      }
+      
+      .quiz-container {
+          padding: 1.5rem;
+      }
+      
+      .level-btn {
+          min-width: 140px;
+          padding: 0.7rem 1.2rem;
+      }
+      
+      .streak-container, .timer-container {
+          top: 15px;
+          padding: 0.5rem 1rem;
+          font-size: 0.9rem;
+      }
+      
+      .question {
+          font-size: 1.15rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <a href="index.html" class="back-button">
+      <i class="fas fa-arrow-left"></i> Back to Platform
+    </a>
+    <h1>Support Vector Machines Quiz</h1>
+    <p>Test your SVM knowledge with adaptive questions and visual feedback</p>
+  </div>
+
+  <div class="container">
+    <div class="quiz-container">
+      <!-- Level Selection Screen -->
+      <div id="level-selection">
+        <h2><i class="fas fa-chess-board quiz-icon"></i> SVM Knowledge Assessment</h2>
+        <p>Test your knowledge at different difficulty levels. Complete each level to unlock the next!</p>
+        
+        <div class="level-cards">
+          <!-- Level 1 Card -->
+          <div class="level-card unlocked" data-level="1">
+            <h3>Level 1: Beginner</h3>
+            <p>Learn the basic concepts of SVM algorithm</p>
+            <button class="level-btn" data-level="1">
+              Start <span class="badge">Unlocked</span>
+            </button>
+            <div class="level-description">
+              <p><i class="fas fa-check-circle"></i> Basic terminology</p>
+              <p><i class="fas fa-check-circle"></i> Simple examples</p>
+              <p><i class="fas fa-check-circle"></i> 5 questions</p>
+            </div>
+          </div>
+          
+          <!-- Level 2 Card -->
+          <div class="level-card locked" data-level="2" id="level2-card">
+            <h3>Level 2: Intermediate</h3>
+            <p>Apply SVM to practical scenarios</p>
+            <button class="level-btn" data-level="2">
+              Start <span class="badge locked-badge" id="lock-level2">Locked</span>
+            </button>
+            <div class="level-description">
+              <p><i class="fas fa-check-circle"></i> Kernel functions</p>
+              <p><i class="fas fa-check-circle"></i> Margin concepts</p>
+              <p><i class="fas fa-check-circle"></i> 7 questions</p>
+            </div>
+          </div>
+          
+          <!-- Level 3 Card -->
+          <div class="level-card locked" data-level="3" id="level3-card">
+            <h3>Level 3: Advanced</h3>
+            <p>Handle complex scenarios and edge cases</p>
+            <button class="level-btn" data-level="3">
+              Start <span class="badge locked-badge" id="lock-level3">Locked</span>
+            </button>
+            <div class="level-description">
+              <p><i class="fas fa-check-circle"></i> Dual formulation</p>
+              <p><i class="fas fa-check-circle"></i> Algorithm limitations</p>
+              <p><i class="fas fa-check-circle"></i> 8 questions</p>
+            </div>
+          </div>
+          
+          <!-- Level 4 Card -->
+          <div class="level-card locked" data-level="4" id="level4-card">
+            <h3>Level 4: Expert Challenge</h3>
+            <p>Timed challenges with real-world datasets</p>
+            <button class="level-btn" data-level="4">
+              Start <span class="badge locked-badge" id="lock-level4">Locked</span>
+            </button>
+            <div class="level-description">
+              <p><i class="fas fa-check-circle"></i> 60-second timer</p>
+              <p><i class="fas fa-check-circle"></i> Real-world data</p>
+              <p><i class="fas fa-check-circle"></i> 10 questions</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Quiz Content (hidden initially) -->
+      <div id="quiz-content" style="display: none;">
+        <div class="quiz-header">
+          <h2 id="level-title"><i class="fas fa-question-circle quiz-icon"></i> SVM Quiz</h2>
+          <div id="score-display">Question 1 of 5</div>
+        </div>
+
+        <div class="progress-container">
+          <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+          </div>
+        </div>
+
+        <div class="question-container" id="question-container">
+          <div class="question" id="question"></div>
+          <div class="options" id="options"></div>
+          <div class="feedback" id="feedback"></div>
+        </div>
+
+        <div class="controls">
+          <button id="prev-btn" disabled><i class="fas fa-arrow-left"></i> Previous</button>
+          <button id="hint-btn"><i class="fas fa-lightbulb"></i> Hint</button>
+          <button id="next-btn">Next <i class="fas fa-arrow-right"></i></button>
+          <button id="submit-btn" style="display: none;">Submit Quiz</button>
+        </div>
+      </div>
+
+      <div class="result-container" id="result-container">
+        <h2>Level Complete!</h2>
+        <div class="score" id="final-score"></div>
+        <p id="result-message"></p>
+        <div id="unlock-message" style="margin: 1.5rem 0;"></div>
+        <button id="retry-btn"><i class="fas fa-redo"></i> Try Again</button>
+        <button id="level-select-btn"><i class="fas fa-chess-board"></i> Choose Level</button>
+        <button id="home-btn" onclick="window.location.href='index.html'"><i class="fas fa-home"></i> Back to Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating particles background -->
+  <div class="particles" id="particles"></div>
+
+  <!-- Streak Counter -->
+  <div class="streak-container" id="streak-container" style="display: none;">
+    <i class="fas fa-fire" style="color: orange;"></i>
+    <span class="streak-count">0</span>
+  </div>
+
+  <!-- Timer -->
+  <div class="timer-container" id="timer-container" style="display: none;">
+    <i class="fas fa-clock" style="color: var(--color-primary);"></i>
+    <span class="timer">60</span>
+  </div>
+
+  <script>
+    // ======================
+    // Quiz Data for SVM
+    // ======================
+    const levelQuestions = {
+      1: [
+        {
+          type: "concept",
+          question: "What is the primary goal of Support Vector Machines?",
+          options: [
+            "To minimize the number of support vectors",
+            "To maximize the margin between classes",
+            "To minimize computational complexity",
+            "To maximize the number of features"
+          ],
+          correct: 1,
+          explanation: "The primary goal of SVM is to find the optimal hyperplane that <strong>maximizes the margin</strong> between classes, which helps improve generalization and robustness.",
+          hint: "Think about what makes SVM different from other classifiers"
+        },
+        {
+          type: "properties",
+          question: "What are support vectors?",
+          options: [
+            "All data points in the dataset",
+            "Points that lie exactly on the margin",
+            "Points that are misclassified",
+            "Points that are far from the hyperplane"
+          ],
+          correct: 1,
+          explanation: "Support vectors are the data points that <strong>lie exactly on the margin</strong> or violate the margin constraint. They are crucial for defining the decision boundary.",
+          hint: "Think about which points actually define the decision boundary"
+        },
+        {
+          type: "example",
+          question: "Which kernel function is most commonly used in SVM?",
+          options: [
+            "Linear kernel",
+            "RBF (Radial Basis Function) kernel",
+            "Polynomial kernel",
+            "Sigmoid kernel"
+          ],
+          correct: 1,
+          explanation: "The <strong>RBF (Radial Basis Function) kernel</strong> is the most commonly used kernel in SVM due to its flexibility and good performance on various datasets.",
+          hint: "Which kernel can handle both linear and non-linear cases?"
+        },
+        {
+          type: "distance",
+          question: "What does the C parameter control in SVM?",
+          options: [
+            "The number of support vectors",
+            "The regularization strength",
+            "The kernel coefficient",
+            "The margin width"
+          ],
+          correct: 1,
+          explanation: "The C parameter controls the <strong>regularization strength</strong>. Higher C values allow more misclassifications (smaller margin), while lower C values prioritize margin maximization.",
+          hint: "Think about the trade-off between margin size and misclassifications"
+        },
+        {
+          type: "characteristics",
+          question: "What is true about SVM?",
+          options: [
+            "It builds an explicit model during training",
+            "It requires heavy computation during training",
+            "It stores all training data for predictions",
+            "It works best with high-dimensional data"
+          ],
+          correct: 1,
+          explanation: "SVM requires <strong>heavy computation during training</strong> as it solves a quadratic programming problem to find the optimal hyperplane.",
+          hint: "Think about when SVM does most of its computation"
+        }
+      ],
+      2: [
+        {
+          type: "k-selection",
+          question: "What happens when you choose a very large C value in SVM?",
+          options: [
+            "The decision boundary becomes more complex",
+            "The model becomes more sensitive to noise",
+            "The decision boundary becomes smoother",
+            "The model only considers local patterns"
+          ],
+          correct: 0,
+          explanation: "A large C value makes the decision boundary <strong>more complex</strong> as it penalizes misclassifications more heavily, potentially leading to overfitting.",
+          hint: "Think about the effect of allowing fewer misclassifications"
+        },
+        {
+          type: "distance",
+          question: "What is the kernel trick in SVM?",
+          options: [
+            "A method to reduce computational complexity",
+            "A technique to transform data into higher dimensions",
+            "A way to avoid explicit feature mapping",
+            "All of the above"
+          ],
+          correct: 3,
+          explanation: "The kernel trick allows SVM to <strong>work in higher-dimensional spaces</strong> without explicitly computing the coordinates, reducing computational complexity.",
+          hint: "Think about how SVM handles non-linear data"
+        },
+        {
+          type: "scenario",
+          question: "For a binary classification problem with imbalanced classes (90% Class A, 10% Class B), what technique can help SVM?",
+          options: [
+            "Increasing the C parameter",
+            "Using class weights",
+            "Decreasing the margin size",
+            "Using a linear kernel"
+          ],
+          correct: 1,
+          explanation: "Using <strong>class weights</strong> can help SVM handle imbalanced datasets by giving more importance to the minority class during training.",
+          hint: "Think about how to make the classifier care more about the minority class"
+        },
+        {
+          type: "properties",
+          question: "Which of these is NOT an advantage of SVM?",
+          options: [
+            "Effective in high dimensional spaces",
+            "Memory efficient",
+            "Works well with small datasets",
+            "Automatically handles feature selection"
+          ],
+          correct: 3,
+          explanation: "SVM <strong>does not automatically handle feature selection</strong> and can be affected by irrelevant features.",
+          hint: "Think about what SVM doesn't do automatically"
+        },
+        {
+          type: "example",
+          question: "What is the main difference between hard-margin and soft-margin SVM?",
+          options: [
+            "Hard-margin allows some misclassifications",
+            "Soft-margin allows some misclassifications",
+            "Hard-margin works only with linear kernels",
+            "Soft-margin requires feature scaling"
+          ],
+          correct: 1,
+          explanation: "<strong>Soft-margin SVM</strong> allows some misclassifications to handle non-separable data, while hard-margin requires perfect separation.",
+          hint: "Think about real-world datasets that aren't perfectly separable"
+        },
+        {
+          type: "optimization",
+          question: "What is the dual formulation of SVM used for?",
+          options: [
+            "To simplify the optimization problem",
+            "To enable the kernel trick",
+            "To reduce the number of variables",
+            "All of the above"
+          ],
+          correct: 3,
+          explanation: "The dual formulation <strong>simplifies the optimization</strong>, enables the kernel trick, and reduces the number of variables to optimize.",
+          hint: "Think about why we use the dual form"
+        },
+        {
+          type: "parameters",
+          question: "What does the gamma parameter control in the RBF kernel?",
+          options: [
+            "The margin size",
+            "The influence of each training example",
+            "The number of support vectors",
+            "The regularization strength"
+          ],
+          correct: 1,
+          explanation: "The gamma parameter controls <strong>how far the influence of a single training example reaches</strong>, with low values meaning 'far' and high values meaning 'close'.",
+          hint: "Think about how the RBF kernel measures similarity"
+        }
+      ],
+      3: [
+        {
+          type: "limitations",
+          question: "Why is SVM not suitable for very large datasets?",
+          options: [
+            "Because of high memory requirements",
+            "Because it can't handle numeric features",
+            "Because it requires categorical data",
+            "Because it's too slow during prediction"
+          ],
+          correct: 0,
+          explanation: "SVM has <strong>high memory requirements</strong> as the training algorithm complexity scales with the number of samples.",
+          hint: "Think about computational complexity"
+        },
+        {
+          type: "weighting",
+          question: "What is the mathematical form of the RBF kernel?",
+          options: [
+            "K(x,y) = x·y",
+            "K(x,y) = exp(-γ||x-y||²)",
+            "K(x,y) = (x·y + r)^d",
+            "K(x,y) = tanh(γx·y + r)"
+          ],
+          correct: 1,
+          explanation: "The RBF kernel is defined as <strong>K(x,y) = exp(-γ||x-y||²)</strong>, where γ controls the influence of each training example.",
+          hint: "Think about the Gaussian function"
+        },
+        {
+          type: "preprocessing",
+          question: "Which preprocessing step is most critical for SVM?",
+          options: [
+            "Feature scaling",
+            "One-hot encoding",
+            "Feature selection",
+            "All are equally important"
+          ],
+          correct: 0,
+          explanation: "<strong>Feature scaling</strong> is critical because SVM uses distance metrics that are affected by feature scales.",
+          hint: "Think about how distance is calculated"
+        },
+        {
+          type: "boundary",
+          question: "What happens to the decision boundary as C decreases?",
+          options: [
+            "It becomes more complex",
+            "It becomes smoother",
+            "It becomes discontinuous",
+            "It becomes non-linear"
+          ],
+          correct: 1,
+          explanation: "As C decreases, the decision boundary becomes <strong>smoother</strong> as the model prioritizes a larger margin over perfect classification.",
+          hint: "Think about the effect of regularization"
+        },
+        {
+          type: "scenario",
+          question: "In a dataset with many irrelevant features, how does SVM perform?",
+          options: [
+            "Better because more features always help",
+            "Worse because irrelevant features distort distances",
+            "The same as with relevant features",
+            "Better because SVM ignores irrelevant features"
+          ],
+          correct: 1,
+          explanation: "SVM performs <strong>worse with irrelevant features</strong> because they distort the distance calculations used in the kernel.",
+          hint: "Think about how all features affect the kernel"
+        },
+        {
+          type: "optimization",
+          question: "What is the Karush-Kuhn-Tucker (KKT) condition for SVM?",
+          options: [
+            "α_i ≥ 0 for all i",
+            "y_i(w·x_i + b) ≥ 1 for all i",
+            "α_i[y_i(w·x_i + b) - 1] = 0 for all i",
+            "All of the above"
+          ],
+          correct: 3,
+          explanation: "The KKT conditions include all three: <strong>non-negativity of α_i</strong>, the <strong>constraint satisfaction</strong>, and the <strong>complementary slackness</strong> condition.",
+          hint: "Think about the necessary conditions for optimality"
+        },
+        {
+          type: "parameters",
+          question: "What is the time complexity of training SVM?",
+          options: [
+            "O(n)",
+            "O(n²)",
+            "O(n³)",
+            "O(n log n)"
+          ],
+          correct: 2,
+          explanation: "The standard SVM training algorithm has <strong>O(n³)</strong> time complexity, where n is the number of training examples.",
+          hint: "Think about quadratic programming complexity"
+        },
+        {
+          type: "edge-case",
+          question: "What happens when you set C to infinity in SVM?",
+          options: [
+            "The model becomes equivalent to logistic regression",
+            "You get the hard-margin SVM",
+            "The kernel trick stops working",
+            "The model becomes highly overfitted"
+          ],
+          correct: 1,
+          explanation: "When C is set to infinity, you get the <strong>hard-margin SVM</strong> which doesn't allow any misclassifications.",
+          hint: "Think about the extreme case of the regularization parameter"
+        }
+      ],
+      4: [
+        {
+          type: "timed",
+          question: "Given a linearly separable dataset, what is the optimal hyperplane found by SVM?",
+          options: [
+            "The one that minimizes training error",
+            "The one that maximizes the margin",
+            "The one that uses the fewest features",
+            "The one that is parallel to the x-axis"
+          ],
+          correct: 1,
+          explanation: "SVM finds the hyperplane that <strong>maximizes the margin</strong> between the classes for linearly separable data.",
+          hint: "Think about SVM's primary objective"
+        },
+        {
+          type: "timed",
+          question: "Which kernel would be most appropriate for text classification with many features?",
+          options: [
+            "Linear kernel",
+            "RBF kernel",
+            "Polynomial kernel",
+            "Sigmoid kernel"
+          ],
+          correct: 0,
+          explanation: "The <strong>linear kernel</strong> often works well for text classification with many features, as text data is often linearly separable in high dimensions.",
+          hint: "Think about the nature of text data"
+        },
+        {
+          type: "timed",
+          question: "What is the effect of a very large gamma value in the RBF kernel?",
+          options: [
+            "Each example has far-reaching influence",
+            "The decision boundary becomes smoother",
+            "Each example only influences nearby examples",
+            "The model becomes equivalent to linear SVM"
+          ],
+          correct: 2,
+          explanation: "A large gamma means each example only influences <strong>very nearby examples</strong>, leading to more complex decision boundaries.",
+          hint: "Think about the role of gamma in the RBF kernel"
+        },
+        {
+          type: "timed",
+          question: "What is the main advantage of SVM over logistic regression?",
+          options: [
+            "Faster training time",
+            "Better handling of imbalanced data",
+            "More robust to outliers",
+            "Automatically handles feature selection"
+          ],
+          correct: 2,
+          explanation: "SVM is generally <strong>more robust to outliers</strong> because it focuses on the support vectors near the decision boundary.",
+          hint: "Think about how each model handles the training data"
+        },
+        {
+          type: "timed",
+          question: "What's the main computational bottleneck in SVM for large datasets?",
+          options: [
+            "Prediction time",
+            "Kernel matrix computation",
+            "Model storage",
+            "Feature preprocessing"
+          ],
+          correct: 1,
+          explanation: "Computing the <strong>kernel matrix</strong> is the bottleneck as it grows quadratically with the number of samples.",
+          hint: "Think about what scales poorly with large datasets"
+        },
+        {
+          type: "timed",
+          question: "For a dataset with 1000 features, what technique might help SVM performance most?",
+          options: [
+            "Increasing C",
+            "Feature selection/reduction",
+            "Using polynomial kernel",
+            "Decreasing the training set size"
+          ],
+          correct: 1,
+          explanation: "<strong>Feature selection/reduction</strong> is crucial for high-dimensional data to improve performance and reduce overfitting.",
+          hint: "Think about problems with many features"
+        },
+        {
+          type: "timed",
+          question: "Which statement about SVM's decision boundary is TRUE?",
+          options: [
+            "It's always linear",
+            "It becomes more complex with higher C",
+            "It can approximate any shape with RBF kernel",
+            "It's unaffected by the kernel choice"
+          ],
+          correct: 2,
+          explanation: "With the <strong>RBF kernel</strong>, SVM's boundary can be highly complex and approximate any shape.",
+          hint: "Think about the flexibility of RBF kernel"
+        },
+        {
+          type: "timed",
+          question: "Why might scaling features help SVM performance?",
+          options: [
+            "It makes the kernel matrix smaller",
+            "It ensures all features contribute equally to distances",
+            "It reduces the number of support vectors",
+            "It eliminates the need to choose C"
+          ],
+          correct: 1,
+          explanation: "Scaling ensures <strong>all features contribute equally</strong> to distance calculations in the kernel.",
+          hint: "Think about how features affect distance metrics"
+        },
+        {
+          type: "timed",
+          question: "What is the main advantage of the dual formulation of SVM?",
+          options: [
+            "It's faster to compute",
+            "It enables the kernel trick",
+            "It provides probability estimates",
+            "It works better with small datasets"
+          ],
+          correct: 1,
+          explanation: "The dual formulation <strong>enables the kernel trick</strong> by expressing the problem in terms of dot products.",
+          hint: "Think about what the dual form makes possible"
+        },
+        {
+          type: "timed",
+          question: "What's the primary disadvantage of SVM compared to decision trees?",
+          options: [
+            "Worse performance on small datasets",
+            "Lack of interpretability",
+            "Inability to handle categorical features",
+            "Sensitivity to feature scaling"
+          ],
+          correct: 1,
+          explanation: "SVM's main disadvantage is <strong>lack of interpretability</strong> compared to decision trees which provide feature importance.",
+          hint: "Think about model explainability"
+        }
+      ]
+    }
+
+    // ======================
+    // Quiz State
+    // ======================
+    let currentLevel = 1;
+    let unlockedLevels = [1];
+    let levelScores = {1: 0, 2: 0, 3: 0, 4: 0};
+    let questions = [];
+    let currentQuestion = 0;
+    let selectedOption = null;
+    let score = 0;
+    let userAnswers = [];
+    let streak = 0;
+    let timer = null;
+    let timeLeft = 60;
+
+    // ======================
+    // DOM Elements
+    // ======================
+    const questionEl = document.getElementById('question');
+    const optionsEl = document.getElementById('options');
+    const feedbackEl = document.getElementById('feedback');
+    const progressEl = document.getElementById('progress');
+    const scoreDisplayEl = document.getElementById('score-display');
+    const nextBtn = document.getElementById('next-btn');
+    const prevBtn = document.getElementById('prev-btn');
+    const submitBtn = document.getElementById('submit-btn');
+    const hintBtn = document.getElementById('hint-btn');
+    const quizContentEl = document.getElementById('quiz-content');
+    const resultContainerEl = document.getElementById('result-container');
+    const finalScoreEl = document.getElementById('final-score');
+    const resultMessageEl = document.getElementById('result-message');
+    const unlockMessageEl = document.getElementById('unlock-message');
+    const retryBtn = document.getElementById('retry-btn');
+    const levelSelectBtn = document.getElementById('level-select-btn');
+    const levelSelectionEl = document.getElementById('level-selection');
+    const streakContainerEl = document.getElementById('streak-container');
+    const streakCountEl = document.querySelector('.streak-count');
+    const timerContainerEl = document.getElementById('timer-container');
+    const timerEl = document.querySelector('.timer');
+    const levelTitleEl = document.getElementById('level-title');
+    const particlesEl = document.getElementById('particles');
+
+    // ======================
+    // Quiz Functions
+    // ======================
+    function createParticles() {
+      // Clear existing particles
+      particlesEl.innerHTML = '';
+      
+      // Create 30 particles
+      for (let i = 0; i < 30; i++) {
+        const particle = document.createElement('div');
+        particle.classList.add('particle');
+        
+        // Random properties
+        const size = Math.random() * 10 + 5;
+        const posX = Math.random() * 100;
+        const posY = Math.random() * 100;
+        const delay = Math.random() * 10;
+        const duration = Math.random() * 20 + 10;
+        const opacity = Math.random() * 0.4 + 0.1;
+        
+        // Apply styles
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+        particle.style.left = `${posX}%`;
+        particle.style.bottom = `-${size}px`;
+        particle.style.opacity = opacity;
+        particle.style.animationDuration = `${duration}s`;
+        particle.style.animationDelay = `${delay}s`;
+        
+        particlesEl.appendChild(particle);
+      }
+    }
+
+    function loadLevelSelection() {
+      levelSelectionEl.style.display = 'block';
+      quizContentEl.style.display = 'none';
+      resultContainerEl.style.display = 'none';
+      streakContainerEl.style.display = 'none';
+      timerContainerEl.style.display = 'none';
+      
+      // Create floating particles
+      createParticles();
+      
+      // Update level cards
+      document.querySelectorAll('.level-card').forEach(card => {
+        const level = parseInt(card.dataset.level);
+        if (unlockedLevels.includes(level)) {
+          card.classList.remove('locked');
+          card.classList.add('unlocked');
+          const badge = card.querySelector('.badge');
+          if (badge) {
+            badge.textContent = 'Unlocked';
+            badge.classList.remove('locked-badge');
+          }
+          card.querySelector('.level-description').style.display = 'block';
+        } else {
+          card.classList.add('locked');
+          card.classList.remove('unlocked');
+          const badge = card.querySelector('.badge');
+          if (badge) {
+            badge.textContent = 'Locked';
+            badge.classList.add('locked-badge');
+          }
+          card.querySelector('.level-description').style.display = 'none';
+        }
+        
+        // Show high score if available
+        if (levelScores[level] > 0) {
+          // Remove existing score badge if present
+          const existingBadge = card.querySelector('.score-badge');
+          if (existingBadge) existingBadge.remove();
+          
+          const scoreBadge = document.createElement('span');
+          scoreBadge.className = 'badge score-badge';
+          scoreBadge.style.marginLeft = '0.5rem';
+          scoreBadge.style.background = 'var(--color-primary)';
+          scoreBadge.textContent = `High: ${levelScores[level]}%`;
+          card.querySelector('h3').appendChild(scoreBadge);
+        }
+      });
+    }
+
+    function startLevel(level) {
+      if (!unlockedLevels.includes(level)) return;
+      
+      currentLevel = level;
+      questions = [...levelQuestions[level]];
+      currentQuestion = 0;
+      score = 0;
+      userAnswers = [];
+      streak = 0;
+      
+      levelSelectionEl.style.display = 'none';
+      quizContentEl.style.display = 'block';
+      resultContainerEl.style.display = 'none';
+      
+      // Set level title
+      const levelTitles = {
+        1: "Beginner Level",
+        2: "Intermediate Level",
+        3: "Advanced Level",
+        4: "Expert Challenge"
+      };
+      levelTitleEl.innerHTML = `<i class="fas fa-${level === 4 ? 'stopwatch' : 'question-circle'} quiz-icon"></i> ${levelTitles[level]}`;
+      
+      // Show streak counter
+      streakContainerEl.style.display = 'flex';
+      updateStreak();
+      
+      // Start timer for expert level
+      if (level === 4) {
+        timeLeft = 60;
+        timerContainerEl.style.display = 'flex';
+        timerEl.textContent = timeLeft;
+        timer = setInterval(() => {
+          timeLeft--;
+          timerEl.textContent = timeLeft;
+          if (timeLeft <= 0) {
+            clearInterval(timer);
+            showResults();
+          }
+        }, 1000);
+      } else {
+        timerContainerEl.style.display = 'none';
+        if (timer) clearInterval(timer);
+      }
+      
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const question = questions[currentQuestion];
+      questionEl.innerHTML = question.question;
+      optionsEl.innerHTML = '';
+      
+      selectedOption = null;
+      
+      // Create a copy of options to shuffle
+      let options = [...question.options];
+      
+      // Shuffle the options array using Fisher-Yates algorithm
+      for (let i = options.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [options[i], options[j]] = [options[j], options[i]];
+      }
+      
+      // Find the new index of the correct answer after shuffling
+      const correctAnswer = question.options[question.correct];
+      const updatedCorrectIndex = options.indexOf(correctAnswer);
+      
+      options.forEach((option, index) => {
+        const optionEl = document.createElement('div');
+        optionEl.classList.add('option');
+        optionEl.innerHTML = option;
+        optionEl.dataset.index = index;
+        optionEl.addEventListener('click', selectOption);
+        
+        // Add animation delay based on index
+        optionEl.style.animationDelay = `${index * 0.1}s`;
+        
+        optionsEl.appendChild(optionEl);
+      });
+      
+      // Store the updated correct index in the question object
+      question.updatedCorrect = updatedCorrectIndex;
+      
+      progressEl.style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+      scoreDisplayEl.textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
+      
+      prevBtn.disabled = currentQuestion === 0;
+      nextBtn.textContent = currentQuestion === questions.length - 1 ? 'Review Answers' : 'Next';
+      submitBtn.style.display = currentQuestion === questions.length - 1 ? 'block' : 'none';
+      nextBtn.style.display = currentQuestion === questions.length - 1 ? 'none' : 'block';
+      
+      feedbackEl.style.display = 'none';
+      feedbackEl.className = 'feedback';
+      feedbackEl.innerHTML = '';
+      
+      // Restore selected answer if already answered
+      if (userAnswers[currentQuestion] !== undefined) {
+        document.querySelectorAll('.option')[userAnswers[currentQuestion]].classList.add('selected');
+        selectedOption = userAnswers[currentQuestion];
+        showFeedback();
+      }
+    }
+
+    function selectOption(e) {
+      document.querySelectorAll('.option').forEach(opt => {
+        opt.classList.remove('selected');
+      });
+      
+      e.target.classList.add('selected');
+      selectedOption = parseInt(e.target.dataset.index);
+      
+      // Add ripple effect
+      const ripple = document.createElement('span');
+      ripple.classList.add('ripple');
+      e.target.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 600);
+      
+      if (userAnswers[currentQuestion] !== undefined) {
+        showFeedback();
+      }
+    }
+
+    function showHint() {
+      if (selectedOption !== null) return;
+      
+      const question = questions[currentQuestion];
+      
+      // Create a more stylish hint popup
+      const hintPopup = document.createElement('div');
+      hintPopup.style.position = 'fixed';
+      hintPopup.style.top = '50%';
+      hintPopup.style.left = '50%';
+      hintPopup.style.transform = 'translate(-50%, -50%)';
+      hintPopup.style.backgroundColor = 'rgba(26, 26, 58, 0.9)';
+      hintPopup.style.padding = '1.5rem';
+      hintPopup.style.borderRadius = '10px';
+      hintPopup.style.boxShadow = 'var(--card-shadow-hover)';
+      hintPopup.style.zIndex = '1000';
+      hintPopup.style.maxWidth = '80%';
+      hintPopup.style.width = '400px';
+      hintPopup.style.border = '2px solid var(--color-primary)';
+      hintPopup.style.animation = 'fadeIn 0.3s ease';
+      
+      hintPopup.innerHTML = `
+        <h3 style="margin-top: 0; color: var(--color-primary); display: flex; align-items: center; gap: 0.5rem;">
+          <i class="fas fa-lightbulb" style="color: var(--color-accent2);"></i> Hint
+        </h3>
+        <p>${question.hint}</p>
+        <button id="close-hint" style="margin-top: 1rem; background: var(--color-primary); color: white; border: none; padding: 0.5rem 1rem; border-radius: 5px; cursor: pointer;">
+          Got it!
+        </button>
+      `;
+      
+      document.body.appendChild(hintPopup);
+      
+      // Add overlay
+      const overlay = document.createElement('div');
+      overlay.style.position = 'fixed';
+      overlay.style.top = '0';
+      overlay.style.left = '0';
+      overlay.style.right = '0';
+      overlay.style.bottom = '0';
+      overlay.style.backgroundColor = 'rgba(0,0,0,0.5)';
+      overlay.style.zIndex = '999';
+      overlay.style.animation = 'fadeIn 0.3s ease';
+      document.body.appendChild(overlay);
+      
+      // Close button
+      document.getElementById('close-hint').addEventListener('click', () => {
+        hintPopup.remove();
+        overlay.remove();
+      });
+    }
+
+    function showFeedback() {
+      const question = questions[currentQuestion];
+      const isCorrect = selectedOption === question.updatedCorrect;
+      
+      feedbackEl.className = `feedback ${isCorrect ? 'correct-feedback' : 'wrong-feedback'}`;
+      
+      if (isCorrect) {
+        feedbackEl.innerHTML = `
+          <p><strong><i class="fas fa-check-circle"></i> Correct!</strong></p>
+          <p>${question.explanation}</p>
+        `;
+      } else {
+        feedbackEl.innerHTML = `
+          <p><strong><i class="fas fa-times-circle"></i> Incorrect</strong></p>
+          <p>The correct answer is: <strong>${question.options[question.correct]}</strong></p>
+          <p>${question.explanation}</p>
+        `;
+      }
+      
+      feedbackEl.style.display = 'block';
+      
+      document.querySelectorAll('.option').forEach((opt, index) => {
+        opt.classList.remove('correct', 'wrong');
+        if (index === question.updatedCorrect) {
+          opt.classList.add('correct');
+        } else if (index === selectedOption && !isCorrect) {
+          opt.classList.add('wrong');
+        }
+      });
+      
+      // Update streak
+      if (isCorrect) {
+        streak++;
+      } else {
+        streak = 0;
+      }
+      updateStreak();
+    }
+
+    function updateStreak() {
+      streakCountEl.textContent = streak;
+      if (streak >= 3) {
+        streakContainerEl.style.background = 'linear-gradient(90deg, var(--color-accent), var(--color-accent2))';
+        streakContainerEl.style.animation = 'pulse 1s infinite';
+      } else {
+        streakContainerEl.style.background = '';
+        streakContainerEl.style.animation = 'none';
+      }
+    }
+
+    function nextQuestion() {
+      if (selectedOption === null && userAnswers[currentQuestion] === undefined) {
+        // Shake the options container to indicate selection needed
+        optionsEl.style.animation = 'shake 0.5s ease';
+        setTimeout(() => {
+          optionsEl.style.animation = 'none';
+        }, 500);
+        return;
+      }
+      
+      if (userAnswers[currentQuestion] === undefined) {
+        userAnswers[currentQuestion] = selectedOption;
+        if (selectedOption === questions[currentQuestion].updatedCorrect) {
+          score++;
+          createConfetti();
+        }
+        showFeedback();
+      }
+      
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        loadQuestion();
+        
+        if (userAnswers[currentQuestion] !== undefined) {
+          document.querySelectorAll('.option')[userAnswers[currentQuestion]].classList.add('selected');
+          selectedOption = userAnswers[currentQuestion];
+          showFeedback();
+        }
+      } else {
+        showResults();
+      }
+    }
+
+    function prevQuestion() {
+      if (currentQuestion > 0) {
+        currentQuestion--;
+        loadQuestion();
+        
+        if (userAnswers[currentQuestion] !== undefined) {
+          document.querySelectorAll('.option')[userAnswers[currentQuestion]].classList.add('selected');
+          selectedOption = userAnswers[currentQuestion];
+          showFeedback();
+        }
+      }
+    }
+
+    function showResults() {
+      if (timer) clearInterval(timer);
+      
+      quizContentEl.style.display = 'none';
+      resultContainerEl.style.display = 'block';
+      
+      const percentage = Math.round((score / questions.length) * 100);
+      finalScoreEl.textContent = `${score}/${questions.length} (${percentage}%)`;
+      
+      // Save high score
+      levelScores[currentLevel] = Math.max(levelScores[currentLevel], percentage);
+      
+      // Set result message
+      if (percentage === 100) {
+        resultMessageEl.innerHTML = `<i class="fas fa-trophy" style="color: var(--color-accent2);"></i> Perfect! You've mastered this level!`;
+        createConfetti(true);
+      } else if (percentage >= 80) {
+        resultMessageEl.innerHTML = `<i class="fas fa-star" style="color: var(--color-accent3);"></i> Excellent work! You understand this material well.`;
+        createConfetti();
+      } else if (percentage >= 60) {
+        resultMessageEl.innerHTML = `<i class="fas fa-thumbs-up" style="color: var(--color-primary);"></i> Good job! Review the questions you missed to improve.`;
+      } else {
+        resultMessageEl.innerHTML = `<i class="fas fa-book" style="color: var(--color-primary);"></i> Keep practicing! Review the SVM concepts and try again.`;
+      }
+      
+      // Check if unlocked next level
+      if (percentage >= 70 && currentLevel < 4 && !unlockedLevels.includes(currentLevel + 1)) {
+        unlockedLevels.push(currentLevel + 1);
+        unlockMessageEl.innerHTML = `
+          <div style="background: rgba(56, 239, 125, 0.15); padding: 1.25rem; border-radius: 10px; border-left: 5px solid var(--color-accent3); animation: fadeIn 0.6s ease;">
+            <p style="margin: 0; display: flex; align-items: center; gap: 0.5rem; font-weight: bold; color: var(--color-accent3);">
+              <i class="fas fa-lock-open"></i> <strong>Level ${currentLevel + 1} Unlocked!</strong>
+            </p>
+            <p style="margin: 0.5rem 0 0 0;">You've scored ${percentage}% on this level and unlocked the next challenge!</p>
+          </div>
+        `;
+        
+        // Animate the next level card
+        const nextLevelCard = document.querySelector(`.level-card[data-level="${currentLevel + 1}"]`);
+        if (nextLevelCard) {
+          nextLevelCard.classList.remove('locked');
+          nextLevelCard.classList.add('unlocked', 'unlock-animation');
+          const badge = nextLevelCard.querySelector('.badge');
+          if (badge) {
+            badge.textContent = 'Unlocked';
+            badge.classList.remove('locked-badge');
+          }
+        }
+        
+        createConfetti(true);
+      } else {
+        unlockMessageEl.innerHTML = '';
+      }
+    }
+
+    function createConfetti(isLevelUnlock = false) {
+      const colors = ['#8E2DE2', '#00B4DB', '#F37335', '#FDC830', '#38ef7d', '#11998e'];
+      const count = isLevelUnlock ? 150 : 50;
+      const shapes = ['circle', 'square', 'triangle'];
+      
+      for (let i = 0; i < count; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        
+        // Random properties
+        const size = Math.random() * 12 + 6;
+        const shape = shapes[Math.floor(Math.random() * shapes.length)];
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const left = Math.random() * window.innerWidth;
+        const animationDuration = Math.random() * 3 + 2;
+        
+        // Apply styles
+        confetti.style.width = `${size}px`;
+        confetti.style.height = `${size}px`;
+        confetti.style.left = `${left}px`;
+        confetti.style.backgroundColor = color;
+        
+        // Shape variations
+        if (shape === 'circle') {
+          confetti.style.borderRadius = '50%';
+        } else if (shape === 'triangle') {
+          confetti.style.width = '0';
+          confetti.style.height = '0';
+          confetti.style.backgroundColor = 'transparent';
+          confetti.style.borderLeft = `${size/2}px solid transparent`;
+          confetti.style.borderRight = `${size/2}px solid transparent`;
+          confetti.style.borderBottom = `${size}px solid ${color}`;
+        }
+        
+        document.body.appendChild(confetti);
+        
+        // Animate
+        confetti.animate([
+          { top: '-10px', transform: 'rotate(0deg)', opacity: 1 },
+          { top: window.innerHeight + 'px', transform: 'rotate(360deg)', opacity: 0 }
+        ], {
+          duration: animationDuration * 1000,
+          easing: 'cubic-bezier(0.1, 0.8, 0.9, 1)'
+        });
+        
+        // Remove after animation
+        setTimeout(() => {
+          confetti.remove();
+        }, animationDuration * 1000);
+      }
+    }
+
+    // ======================
+    // Event Listeners
+    // ======================
+    document.querySelectorAll('.level-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const level = parseInt(btn.dataset.level);
+        startLevel(level);
+      });
+    });
+
+    nextBtn.addEventListener('click', nextQuestion);
+    prevBtn.addEventListener('click', prevQuestion);
+    submitBtn.addEventListener('click', nextQuestion);
+    hintBtn.addEventListener('click', showHint);
+    retryBtn.addEventListener('click', () => startLevel(currentLevel));
+    levelSelectBtn.addEventListener('click', loadLevelSelection);
+
+    // Initialize
+    loadLevelSelection();
+  </script>
+</body>
+</html>

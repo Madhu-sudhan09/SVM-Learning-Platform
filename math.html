@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mathematical Foundations | SVM Learning Platform</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --color-primary: #8E2DE2;
+      --color-primary-light: #4A00E0;
+      --color-secondary: #00B4DB;
+      --color-accent: #F37335;
+      --color-accent2: #FDC830;
+      --color-accent3: #11998e;
+      --color-accent4: #38ef7d;
+      --color-accent5: #ED213A;
+      --background-dark: #0f0c29;
+      --background-light: #1a1a3a;
+      --text-light: #f8f9fa;
+      --text-lighter: #d1d1ff;
+      --card-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+      --card-shadow-hover: 0 25px 50px rgba(142, 45, 226, 0.6);
+      --transition-base: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, var(--background-dark) 0%, #24243e 100%);
+      color: var(--text-light);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    .header {
+      background: linear-gradient(135deg, rgba(15, 12, 41, 0.95) 0%, rgba(26, 26, 58, 0.95) 100%);
+      padding: 2rem;
+      text-align: center;
+      border-bottom: 1px solid rgba(142, 45, 226, 0.5);
+      backdrop-filter: blur(15px);
+    }
+
+    .back-button {
+      position: absolute;
+      top: 2rem;
+      left: 2rem;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: white;
+      padding: 1rem 2rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: var(--transition-base);
+      box-shadow: 0 10px 20px rgba(142, 45, 226, 0.5);
+    }
+
+    .back-button:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(142, 45, 226, 0.7);
+    }
+
+    .header h1 {
+      font-size: 3rem;
+      font-family: 'Montserrat', sans-serif;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-secondary), var(--color-accent));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1rem;
+    }
+
+    .header p {
+      font-size: 1.2rem;
+      color: var(--text-lighter);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .main-container {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 2rem;
+      padding: 2rem;
+      max-width: 1600px;
+      margin: 0 auto;
+      min-height: calc(100vh - 200px);
+    }
+
+    .math-container {
+      background: rgba(26, 26, 58, 0.7);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid rgba(142, 45, 226, 0.4);
+      box-shadow: var(--card-shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .concept-tabs {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      background: rgba(15, 12, 41, 0.5);
+      padding: 1rem;
+      border-radius: 15px;
+      border: 1px solid rgba(142, 45, 226, 0.3);
+    }
+
+    .concept-tab {
+      flex: 1;
+      background: rgba(142, 45, 226, 0.2);
+      border: 1px solid rgba(142, 45, 226, 0.4);
+      color: var(--text-light);
+      padding: 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: var(--transition-base);
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .concept-tab:hover {
+      background: rgba(142, 45, 226, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .concept-tab.active {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      border-color: var(--color-primary);
+      box-shadow: 0 10px 20px rgba(142, 45, 226, 0.5);
+    }
+
+    .concept-content {
+      display: none;
+      animation: fadeIn 0.5s ease-in;
+    }
+
+    .concept-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .math-section {
+      background: rgba(15, 12, 41, 0.8);
+      border-radius: 15px;
+      padding: 2rem;
+      border: 1px solid rgba(142, 45, 226, 0.3);
+      margin-bottom: 2rem;
+    }
+
+    .math-section h3 {
+      color: var(--color-primary);
+      margin-bottom: 1rem;
+      font-size: 1.5rem;
+    }
+
+    .math-formula {
+      background: rgba(142, 45, 226, 0.1);
+      padding: 1.5rem;
+      border-radius: 10px;
+      border: 1px solid rgba(142, 45, 226, 0.3);
+      margin: 1rem 0;
+      text-align: center;
+      font-size: 1.2rem;
+      overflow-x: auto;
+    }
+
+    .math-formula .MathJax {
+      color: var(--color-accent) !important;
+    }
+
+    .explanation {
+      color: var(--text-lighter);
+      line-height: 1.8;
+      margin: 1rem 0;
+    }
+
+    .interactive-demo {
+      background: rgba(15, 12, 41, 0.8);
+      border-radius: 15px;
+      padding: 2rem;
+      border: 1px solid rgba(142, 45, 226, 0.3);
+      margin-bottom: 2rem;
+    }
+
+    .demo-canvas-container {
+      width: 100%;
+      height: 400px; /* Fixed height for all visualizations */
+      position: relative;
+    }
+
+    .demo-canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(15, 12, 41, 0.9) 0%, rgba(26, 26, 58, 0.9) 100%);
+      border: 1px solid rgba(142, 45, 226, 0.2);
+    }
+
+    .controls-panel {
+      background: rgba(26, 26, 58, 0.7);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid rgba(142, 45, 226, 0.4);
+      box-shadow: var(--card-shadow);
+      height: fit-content;
+    }
+
+    .control-group {
+      margin-bottom: 2rem;
+    }
+
+    .control-group h3 {
+      color: var(--color-primary);
+      margin-bottom: 1rem;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .slider-container {
+      margin-bottom: 1rem;
+    }
+
+    .slider-container label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: var(--text-lighter);
+      font-weight: 500;
+    }
+
+    .slider {
+      width: 100%;
+      height: 8px;
+      border-radius: 5px;
+      background: rgba(142, 45, 226, 0.3);
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(142, 45, 226, 0.5);
+    }
+
+    .value-display {
+      background: rgba(142, 45, 226, 0.2);
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 600;
+      color: var(--color-primary);
+      border: 1px solid rgba(142, 45, 226, 0.3);
+      margin-top: 0.5rem;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .control-btn {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: white;
+      border: none;
+      padding: 0.8rem 1.5rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition-base);
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .control-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(142, 45, 226, 0.5);
+    }
+
+    .control-btn.secondary {
+      background: linear-gradient(135deg, var(--color-accent), var(--color-accent2));
+    }
+
+    .info-panel {
+      background: rgba(26, 26, 58, 0.7);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid rgba(142, 45, 226, 0.4);
+      box-shadow: var(--card-shadow);
+      margin-top: 2rem;
+    }
+
+    .info-panel h3 {
+      color: var(--color-primary);
+      margin-bottom: 1rem;
+      font-size: 1.3rem;
+    }
+
+    .info-panel p {
+      color: var(--text-lighter);
+      line-height: 1.8;
+      margin-bottom: 1rem;
+    }
+
+    .math-steps {
+      background: rgba(142, 45, 226, 0.1);
+      padding: 1rem;
+      border-radius: 10px;
+      border: 1px solid rgba(142, 45, 226, 0.3);
+      margin: 1rem 0;
+    }
+
+    .math-steps ol {
+      color: var(--text-lighter);
+      padding-left: 1.5rem;
+    }
+
+    .math-steps li {
+      margin-bottom: 0.5rem;
+    }
+
+    /* Manual Modal Styles */
+    .manual-btn {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: linear-gradient(135deg, var(--color-accent), var(--color-accent2));
+      color: white;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(243, 115, 53, 0.5);
+      z-index: 100;
+      transition: var(--transition-base);
+    }
+
+    .manual-btn:hover {
+      transform: translateY(-5px) scale(1.1);
+      box-shadow: 0 15px 30px rgba(243, 115, 53, 0.7);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(15, 12, 41, 0.9);
+      z-index: 1000;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(10px);
+    }
+
+    .modal-content {
+      background: linear-gradient(135deg, var(--background-dark) 0%, var(--background-light) 100%);
+      width: 80%;
+      max-width: 900px;
+      max-height: 80vh;
+      border-radius: 20px;
+      padding: 2rem;
+      overflow-y: auto;
+      border: 1px solid rgba(142, 45, 226, 0.5);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+      position: relative;
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: var(--color-accent5);
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.2rem;
+      transition: var(--transition-base);
+    }
+
+    .close-modal:hover {
+      transform: rotate(90deg);
+    }
+
+    .modal-content h2 {
+      font-size: 2rem;
+      margin-bottom: 1.5rem;
+      color: var(--color-primary);
+      text-align: center;
+    }
+
+    .manual-section {
+      margin-bottom: 2rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid rgba(142, 45, 226, 0.3);
+    }
+
+    .manual-section h3 {
+      color: var(--color-accent);
+      margin-bottom: 1rem;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .manual-section h3 i {
+      color: var(--color-primary);
+    }
+
+    @media (max-width: 1200px) {
+      .main-container {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 2.5rem;
+      }
+      
+      .main-container {
+        padding: 1rem;
+      }
+      
+      .back-button {
+        position: relative;
+        top: auto;
+        left: auto;
+        margin-bottom: 1rem;
+        display: inline-block;
+      }
+      
+      .concept-tabs {
+        flex-direction: column;
+      }
+      
+      .modal-content {
+        width: 95%;
+        padding: 1rem;
+      }
+
+      .demo-canvas-container {
+        height: 300px; /* Smaller fixed height for mobile */
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <a href="index.html" class="back-button">
+      <i class="fas fa-arrow-left"></i> Back to Platform
+    </a>
+    <h1>Mathematical Foundations</h1>
+    <p>Interactive exploration of quadratic programming and Lagrange multipliers in SVM</p>
+  </div>
+
+  <div class="main-container">
+    <div class="math-container">
+      <div class="concept-tabs">
+        <div class="concept-tab active" data-concept="lagrange">
+          <i class="fas fa-square-root-alt"></i> Lagrange Multipliers
+        </div>
+        <div class="concept-tab" data-concept="quadratic">
+          <i class="fas fa-chart-line"></i> Quadratic Programming
+        </div>
+        <div class="concept-tab" data-concept="duality">
+          <i class="fas fa-exchange-alt"></i> Duality
+        </div>
+      </div>
+
+      <!-- Lagrange Multipliers Content -->
+      <div class="concept-content active" id="lagrange-content">
+        <div class="math-section">
+          <h3>Lagrange Multipliers in SVM</h3>
+          <p class="explanation">
+            Lagrange multipliers are used to solve the constrained optimization problem in SVM. We want to maximize the margin while ensuring all data points are correctly classified.
+          </p>
+          
+          <div class="math-formula">
+            \[L(w, b, \alpha) = \frac{1}{2}||w||^2 - \sum_{i=1}^{n} \alpha_i [y_i(w \cdot x_i + b) - 1]\]
+          </div>
+          
+          <p class="explanation">
+            Where α_i are the Lagrange multipliers, y_i are the class labels, and x_i are the data points. The constraint ensures that all points are at least distance 1 from the hyperplane.
+          </p>
+        </div>
+
+        <div class="interactive-demo">
+          <h3>Interactive Lagrange Multiplier Visualization</h3>
+          <div class="demo-canvas-container">
+            <canvas class="demo-canvas" id="lagrange-canvas"></canvas>
+          </div>
+          <p class="explanation">
+            This visualization shows how Lagrange multipliers affect the optimization process. The α values determine which points become support vectors.
+          </p>
+        </div>
+      </div>
+
+      <!-- Quadratic Programming Content -->
+      <div class="concept-content" id="quadratic-content">
+        <div class="math-section">
+          <h3>Quadratic Programming Formulation</h3>
+          <p class="explanation">
+            The SVM optimization problem can be formulated as a quadratic programming problem, which has efficient solvers.
+          </p>
+          
+          <div class="math-formula">
+            \[\min_{\alpha} \frac{1}{2} \sum_{i,j=1}^{n} \alpha_i \alpha_j y_i y_j (x_i \cdot x_j) - \sum_{i=1}^{n} \alpha_i\]
+          </div>
+          
+          <div class="math-formula">
+            \[\text{subject to: } \sum_{i=1}^{n} \alpha_i y_i = 0, \quad 0 \leq \alpha_i \leq C\]
+          </div>
+          
+          <p class="explanation">
+            This is the dual formulation where we optimize over the Lagrange multipliers α_i. The kernel trick can be applied by replacing (x_i · x_j) with K(x_i, x_j).
+          </p>
+        </div>
+
+        <div class="interactive-demo">
+          <h3>Quadratic Programming Solver</h3>
+          <div class="demo-canvas-container">
+            <canvas class="demo-canvas" id="qp-canvas"></canvas>
+          </div>
+          <p class="explanation">
+            Watch the quadratic programming solver converge to the optimal solution. The algorithm iteratively updates the α values until convergence.
+          </p>
+        </div>
+      </div>
+
+      <!-- Duality Content -->
+      <div class="concept-content" id="duality-content">
+        <div class="math-section">
+          <h3>Duality in SVM</h3>
+          <p class="explanation">
+            The dual formulation provides insights into the structure of the solution and enables the kernel trick.
+          </p>
+          
+          <div class="math-formula">
+            \[\text{Primal: } \min_{w,b} \frac{1}{2}||w||^2 + C \sum_{i=1}^{n} \xi_i\]
+          </div>
+          
+          <div class="math-formula">
+            \[\text{Dual: } \max_{\alpha} \sum_{i=1}^{n} \alpha_i - \frac{1}{2} \sum_{i,j=1}^{n} \alpha_i \alpha_j y_i y_j K(x_i, x_j)\]
+          </div>
+          
+          <p class="explanation">
+            The dual formulation reveals that the solution depends only on the inner products of data points, enabling the use of kernel functions.
+          </p>
+        </div>
+
+        <div class="interactive-demo">
+          <h3>Duality Gap Visualization</h3>
+          <div class="demo-canvas-container">
+            <canvas class="demo-canvas" id="duality-canvas"></canvas>
+          </div>
+          <p class="explanation">
+            This shows the duality gap between the primal and dual objectives as the algorithm converges.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls-panel">
+      <div class="control-group">
+        <h3><i class="fas fa-sliders-h"></i> Mathematical Parameters</h3>
+        
+        <div class="slider-container">
+          <label for="c-param-slider">C Parameter</label>
+          <input type="range" id="c-param-slider" class="slider" min="0.1" max="10" step="0.1" value="1">
+          <div class="value-display" id="c-param-value">1.0</div>
+        </div>
+
+        <div class="slider-container">
+          <label for="epsilon-slider">Convergence Epsilon</label>
+          <input type="range" id="epsilon-slider" class="slider" min="0.001" max="0.1" step="0.001" value="0.01">
+          <div class="value-display" id="epsilon-value">0.01</div>
+        </div>
+
+        <div class="slider-container">
+          <label for="iterations-slider">Max Iterations</label>
+          <input type="range" id="iterations-slider" class="slider" min="100" max="1000" step="100" value="500">
+          <div class="value-display" id="iterations-value">500</div>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <h3><i class="fas fa-play"></i> Solver Controls</h3>
+        
+        <div class="button-group">
+          <button class="control-btn" id="solve-btn">
+            <i class="fas fa-play"></i> Solve
+          </button>
+          <button class="control-btn secondary" id="reset-btn">
+            <i class="fas fa-refresh"></i> Reset
+          </button>
+        </div>
+      </div>
+
+      <div class="info-panel">
+        <h3><i class="fas fa-info-circle"></i> Mathematical Insights</h3>
+        <p>The mathematical foundations of SVM involve several key concepts from optimization theory and linear algebra.</p>
+        
+        <div class="math-steps">
+          <h4>Key Steps:</h4>
+          <ol>
+            <li>Formulate the primal optimization problem</li>
+            <li>Apply Lagrange multipliers to handle constraints</li>
+            <li>Derive the dual formulation</li>
+            <li>Solve using quadratic programming</li>
+            <li>Extract support vectors from the solution</li>
+          </ol>
+        </div>
+        
+        <div class="math-steps">
+          <h4>Important Properties:</h4>
+          <ul style="color: var(--text-lighter); padding-left: 1.5rem;">
+            <li>Sparsity: Most α_i are zero</li>
+            <li>Support vectors: Points with α_i > 0</li>
+            <li>Kernel trick: Replace inner products with kernels</li>
+            <li>Duality gap: Measures convergence quality</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manual Button -->
+  <div class="manual-btn" id="manual-btn">
+    <i class="fas fa-book"></i>
+  </div>
+
+  <!-- Manual Modal -->
+  <div class="modal-overlay" id="manual-modal">
+    <div class="modal-content">
+      <div class="close-modal" id="close-modal">
+        <i class="fas fa-times"></i>
+      </div>
+      <h2>Mathematical Foundations Manual</h2>
+      
+      <div class="manual-section">
+        <h3><i class="fas fa-square-root-alt"></i> Lagrange Multipliers</h3>
+        <p>Lagrange multipliers are a fundamental tool in constrained optimization, which is central to SVM's formulation.</p>
+        
+        <div class="math-formula">
+          \[L(w, b, \alpha) = \frac{1}{2}||w||^2 - \sum_{i=1}^{n} \alpha_i [y_i(w \cdot x_i + b) - 1]\]
+        </div>
+        
+        <p><strong>Key Concepts:</strong></p>
+        <ol>
+          <li><strong>Objective Function:</strong> The term \(\frac{1}{2}||w||^2\) represents the margin we want to maximize.</li>
+          <li><strong>Constraints:</strong> The terms \(y_i(w \cdot x_i + b) - 1 \geq 0\) ensure correct classification with margin.</li>
+          <li><strong>Lagrange Multipliers (α_i):</strong> These weights indicate how "important" each constraint is to the solution.</li>
+          <li><strong>Karush-Kuhn-Tucker (KKT) Conditions:</strong> These conditions must be satisfied at the optimal solution:
+            <ul>
+              <li>Stationarity: \(\nabla L = 0\)</li>
+              <li>Primal feasibility: Constraints satisfied</li>
+              <li>Dual feasibility: α_i ≥ 0</li>
+              <li>Complementary slackness: α_i[y_i(w·x_i + b) - 1] = 0</li>
+            </ul>
+          </li>
+        </ol>
+        
+        <p><strong>Visualization Interpretation:</strong> In the interactive visualization, points with α_i > 0 are support vectors that lie on or within the margin. The size of the circles corresponds to the magnitude of α_i.</p>
+      </div>
+      
+      <div class="manual-section">
+        <h3><i class="fas fa-chart-line"></i> Quadratic Programming</h3>
+        <p>SVMs can be formulated as quadratic programming (QP) problems, which are a special class of optimization problems.</p>
+        
+        <div class="math-formula">
+          \[\min_{\alpha} \frac{1}{2} \sum_{i,j=1}^{n} \alpha_i \alpha_j y_i y_j (x_i \cdot x_j) - \sum_{i=1}^{n} \alpha_i\]
+        </div>
+        <div class="math-formula">
+          \[\text{subject to: } \sum_{i=1}^{n} \alpha_i y_i = 0, \quad 0 \leq \alpha_i \leq C\]
+        </div>
+        
+        <p><strong>Key Concepts:</strong></p>
+        <ol>
+          <li><strong>Quadratic Objective:</strong> The objective function is quadratic in α, making it convex with a unique global minimum.</li>
+          <li><strong>Linear Constraints:</strong> The equality constraint comes from the bias term (b), and the inequality constraints bound the α values.</li>
+          <li><strong>Regularization Parameter (C):</strong> Controls the trade-off between margin maximization and classification error.</li>
+          <li><strong>Kernel Trick:</strong> The inner product \(x_i \cdot x_j\) can be replaced with any valid kernel function \(K(x_i, x_j)\).</li>
+        </ol>
+        
+        <p><strong>Visualization Interpretation:</strong> The QP visualization shows the optimization landscape. The algorithm starts at an initial point and iteratively moves toward the minimum of the quadratic surface, respecting the constraints.</p>
+      </div>
+      
+      <div class="manual-section">
+        <h3><i class="fas fa-exchange-alt"></i> Duality</h3>
+        <p>The dual formulation provides computational advantages and theoretical insights into SVM.</p>
+        
+        <div class="math-formula">
+          \[\text{Primal: } \min_{w,b} \frac{1}{2}||w||^2 + C \sum_{i=1}^{n} \xi_i\]
+        </div>
+        <div class="math-formula">
+          \[\text{Dual: } \max_{\alpha} \sum_{i=1}^{n} \alpha_i - \frac{1}{2} \sum_{i,j=1}^{n} \alpha_i \alpha_j y_i y_j K(x_i, x_j)\]
+        </div>
+        
+        <p><strong>Key Concepts:</strong></p>
+        <ol>
+          <li><strong>Primal vs Dual:</strong> The primal operates in the original parameter space (w,b), while the dual operates in the Lagrange multiplier space (α).</li>
+          <li><strong>Duality Gap:</strong> The difference between primal and dual objectives, which decreases to zero at optimality.</li>
+          <li><strong>Strong Duality:</strong> For convex problems like SVM, the primal and dual optimal values coincide.</li>
+          <li><strong>Advantages of Dual:</strong>
+            <ul>
+              <li>Easier to handle constraints</li>
+              <li>Enables kernel trick</li>
+              <li>Reveals support vector structure</li>
+            </ul>
+          </li>
+        </ol>
+        
+        <p><strong>Visualization Interpretation:</strong> The duality visualization shows how the primal and dual objectives converge toward each other during optimization. The gap between them measures how close we are to the optimal solution.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Global variables
+    let currentConcept = 'lagrange';
+    let c = 1.0;
+    let epsilon = 0.01;
+    let maxIterations = 500;
+    let isSolving = false;
+    let qpChart = null;
+    let dualityChart = null;
+
+    // Initialize canvases
+    function initCanvases() {
+      const canvases = ['lagrange-canvas', 'qp-canvas', 'duality-canvas'];
+      canvases.forEach(canvasId => {
+        const canvas = document.getElementById(canvasId);
+        if (canvas) {
+          const container = canvas.closest('.demo-canvas-container');
+          canvas.width = container.offsetWidth;
+          canvas.height = container.offsetHeight;
+          
+          const ctx = canvas.getContext('2d');
+          // Draw initial state
+          drawCanvas(canvasId, ctx);
+        }
+      });
+      
+      // Initialize charts for QP and Duality
+      initQPChart();
+      initDualityChart();
+    }
+
+    // Initialize QP chart
+    function initQPChart() {
+      const canvas = document.getElementById('qp-canvas');
+      if (!canvas) return;
+      
+      const ctx = canvas.getContext('2d');
+      
+      // Destroy previous chart if exists
+      if (qpChart) {
+        qpChart.destroy();
+      }
+      
+      qpChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: Array.from({length: 20}, (_, i) => i * 5),
+          datasets: [{
+            label: 'Objective Value',
+            data: Array.from({length: 20}, (_, i) => 50 + Math.pow(i - 10, 2) + Math.random() * 20),
+            borderColor: '#8E2DE2',
+            backgroundColor: 'rgba(142, 45, 226, 0.1)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              enabled: true
+            }
+          },
+          scales: {
+            x: {
+              title: {
+                display: true,
+                text: 'Iteration',
+                color: '#d1d1ff'
+              },
+              grid: {
+                color: 'rgba(142, 45, 226, 0.1)'
+              },
+              ticks: {
+                color: '#d1d1ff'
+              }
+            },
+            y: {
+              title: {
+                display: true,
+                text: 'Objective Value',
+                color: '#d1d1ff'
+              },
+              grid: {
+                color: 'rgba(142, 45, 226, 0.1)'
+              },
+              ticks: {
+                color: '#d1d1ff'
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // Initialize Duality chart
+    function initDualityChart() {
+      const canvas = document.getElementById('duality-canvas');
+      if (!canvas) return;
+      
+      const ctx = canvas.getContext('2d');
+      
+      // Destroy previous chart if exists
+      if (dualityChart) {
+        dualityChart.destroy();
+      }
+      
+      dualityChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: Array.from({length: 20}, (_, i) => i * 5),
+          datasets: [
+            {
+              label: 'Primal Objective',
+              data: Array.from({length: 20}, (_, i) => 100 - i * 3 + Math.random() * 5),
+              borderColor: '#8E2DE2',
+              backgroundColor: 'transparent',
+              borderWidth: 3,
+              tension: 0.1
+            },
+            {
+              label: 'Dual Objective',
+              data: Array.from({length: 20}, (_, i) => 40 + i * 2 + Math.random() * 5),
+              borderColor: '#00B4DB',
+              backgroundColor: 'transparent',
+              borderWidth: 3,
+              tension: 0.1
+            },
+            {
+              label: 'Duality Gap',
+              data: Array.from({length: 20}, (_, i) => 60 - i * 5 + Math.random() * 5),
+              borderColor: '#F37335',
+              backgroundColor: 'rgba(243, 115, 53, 0.1)',
+              borderWidth: 2,
+              borderDash: [5, 5],
+              fill: true,
+              tension: 0.1
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: {
+                color: '#d1d1ff'
+              }
+            },
+            tooltip: {
+              enabled: true
+            }
+          },
+          scales: {
+            x: {
+              title: {
+                display: true,
+                text: 'Iteration',
+                color: '#d1d1ff'
+              },
+              grid: {
+                color: 'rgba(142, 45, 226, 0.1)'
+              },
+              ticks: {
+                color: '#d1d1ff'
+              }
+            },
+            y: {
+              title: {
+                display: true,
+                text: 'Objective Value',
+                color: '#d1d1ff'
+              },
+              grid: {
+                color: 'rgba(142, 45, 226, 0.1)'
+              },
+              ticks: {
+                color: '#d1d1ff'
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // Draw canvas content based on concept
+    function drawCanvas(canvasId, ctx) {
+      ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+      
+      switch (canvasId) {
+        case 'lagrange-canvas':
+          drawLagrangeVisualization(ctx);
+          break;
+        case 'qp-canvas':
+          // Handled by Chart.js
+          break;
+        case 'duality-canvas':
+          // Handled by Chart.js
+          break;
+      }
+    }
+
+    // Draw Lagrange multiplier visualization
+    function drawLagrangeVisualization(ctx) {
+      const width = ctx.canvas.width;
+      const height = ctx.canvas.height;
+      
+      // Draw coordinate system
+      ctx.strokeStyle = 'rgba(142, 45, 226, 0.3)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(width/2, 0);
+      ctx.lineTo(width/2, height);
+      ctx.moveTo(0, height/2);
+      ctx.lineTo(width, height/2);
+      ctx.stroke();
+      
+      // Draw constraint boundary
+      ctx.strokeStyle = '#F37335';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let x = 0; x < width; x++) {
+        const y = height/2 + Math.sin(x/50) * 50;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      
+      // Draw Lagrange multiplier points
+      for (let i = 0; i < 10; i++) {
+        const x = width * 0.2 + (i * width * 0.6) / 9;
+        const y = height/2 + Math.sin(x/50) * 50;
+        const alpha = Math.random() * c;
+        
+        ctx.beginPath();
+        ctx.arc(x, y, 5 + alpha * 3, 0, 2 * Math.PI);
+        ctx.fillStyle = alpha > 0.1 ? '#FDC830' : '#00B4DB';
+        ctx.fill();
+        ctx.strokeStyle = 'white';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+
+    // Update charts during optimization
+    function updateCharts(iteration, maxIter) {
+      if (qpChart) {
+        const progress = iteration / maxIter;
+        const newData = qpChart.data.datasets[0].data.map((val, i) => {
+          const target = 20 + Math.abs(i - 10);
+          return val - (val - target) * 0.1;
+        });
+        qpChart.data.datasets[0].data = newData;
+        qpChart.update();
+      }
+      
+      if (dualityChart) {
+        const progress = iteration / maxIter;
+        const primalData = dualityChart.data.datasets[0].data.map((val, i) => {
+          const target = 70 - i * 2;
+          return val - (val - target) * 0.1;
+        });
+        const dualData = dualityChart.data.datasets[1].data.map((val, i) => {
+          const target = 60 + i * 1.5;
+          return val + (target - val) * 0.1;
+        });
+        const gapData = dualityChart.data.datasets[2].data.map((val, i) => {
+          return primalData[i] - dualData[i];
+        });
+        
+        dualityChart.data.datasets[0].data = primalData;
+        dualityChart.data.datasets[1].data = dualData;
+        dualityChart.data.datasets[2].data = gapData;
+        dualityChart.update();
+      }
+    }
+
+    // Solve optimization problem
+    function solveOptimization() {
+      if (isSolving) return;
+      
+      isSolving = true;
+      const solveBtn = document.getElementById('solve-btn');
+      solveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Solving...';
+      solveBtn.disabled = true;
+      
+      // Simulate optimization process
+      let iteration = 0;
+      const maxIter = parseInt(document.getElementById('iterations-slider').value);
+      
+      const solveInterval = setInterval(() => {
+        iteration++;
+        
+        // Update visualization
+        const canvas = document.getElementById(currentConcept + '-canvas');
+        if (canvas) {
+          const ctx = canvas.getContext('2d');
+          drawCanvas(currentConcept + '-canvas', ctx);
+        }
+        
+        // Update charts
+        updateCharts(iteration, maxIter);
+        
+        if (iteration >= maxIter) {
+          clearInterval(solveInterval);
+          isSolving = false;
+          solveBtn.innerHTML = '<i class="fas fa-play"></i> Solve';
+          solveBtn.disabled = false;
+        }
+      }, 50);
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      initCanvases();
+
+      // Concept tab switching
+      document.querySelectorAll('.concept-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          const concept = tab.dataset.concept;
+          
+          // Update active tab
+          document.querySelectorAll('.concept-tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          
+          // Update active content
+          document.querySelectorAll('.concept-content').forEach(content => {
+            content.classList.remove('active');
+          });
+          document.getElementById(concept + '-content').classList.add('active');
+          
+          currentConcept = concept;
+          
+          // Redraw canvas
+          const canvas = document.getElementById(concept + '-canvas');
+          if (canvas) {
+            const ctx = canvas.getContext('2d');
+            drawCanvas(concept + '-canvas', ctx);
+          }
+        });
+      });
+
+      // Parameter sliders
+      document.getElementById('c-param-slider').addEventListener('input', (e) => {
+        c = parseFloat(e.target.value);
+        document.getElementById('c-param-value').textContent = c.toFixed(1);
+        const canvas = document.getElementById(currentConcept + '-canvas');
+        if (canvas) {
+          const ctx = canvas.getContext('2d');
+          drawCanvas(currentConcept + '-canvas', ctx);
+        }
+      });
+
+      document.getElementById('epsilon-slider').addEventListener('input', (e) => {
+        epsilon = parseFloat(e.target.value);
+        document.getElementById('epsilon-value').textContent = epsilon.toFixed(3);
+      });
+
+      document.getElementById('iterations-slider').addEventListener('input', (e) => {
+        maxIterations = parseInt(e.target.value);
+        document.getElementById('iterations-value').textContent = maxIterations;
+      });
+
+      // Control buttons
+      document.getElementById('solve-btn').addEventListener('click', solveOptimization);
+
+      document.getElementById('reset-btn').addEventListener('click', () => {
+        // Reset parameters
+        c = 1.0;
+        epsilon = 0.01;
+        maxIterations = 500;
+        
+        document.getElementById('c-param-slider').value = c;
+        document.getElementById('epsilon-slider').value = epsilon;
+        document.getElementById('iterations-slider').value = maxIterations;
+        
+        document.getElementById('c-param-value').textContent = c.toFixed(1);
+        document.getElementById('epsilon-value').textContent = epsilon.toFixed(3);
+        document.getElementById('iterations-value').textContent = maxIterations;
+        
+        // Redraw canvas
+        const canvas = document.getElementById(currentConcept + '-canvas');
+        if (canvas) {
+          const ctx = canvas.getContext('2d');
+          drawCanvas(currentConcept + '-canvas', ctx);
+        }
+        
+        // Reset charts
+        initQPChart();
+        initDualityChart();
+      });
+
+      // Manual button functionality
+      const manualBtn = document.getElementById('manual-btn');
+      const manualModal = document.getElementById('manual-modal');
+      const closeModal = document.getElementById('close-modal');
+      
+      manualBtn.addEventListener('click', () => {
+        manualModal.style.display = 'flex';
+      });
+      
+      closeModal.addEventListener('click', () => {
+        manualModal.style.display = 'none';
+      });
+      
+      manualModal.addEventListener('click', (e) => {
+        if (e.target === manualModal) {
+          manualModal.style.display = 'none';
+        }
+      });
+
+      // Handle window resize
+      window.addEventListener('resize', () => {
+        initCanvases();
+      });
+    });
+  </script>
+</body>
+</html>

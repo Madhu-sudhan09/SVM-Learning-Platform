@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kernel Explorer | SVM Learning Platform</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --color-primary: #8E2DE2;
+      --color-primary-light: #4A00E0;
+      --color-secondary: #00B4DB;
+      --color-accent: #F37335;
+      --color-accent2: #FDC830;
+      --color-accent3: #11998e;
+      --color-accent4: #38ef7d;
+      --color-accent5: #ED213A;
+      --background-dark: #0f0c29;
+      --background-light: #1a1a3a;
+      --text-light: #f8f9fa;
+      --text-lighter: #d1d1ff;
+      --card-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+      --card-shadow-hover: 0 25px 50px rgba(142, 45, 226, 0.6);
+      --transition-base: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, var(--background-dark) 0%, #24243e 100%);
+      color: var(--text-light);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, rgba(15, 12, 41, 0.95) 0%, rgba(26, 26, 58, 0.95) 100%);
+      padding: 2rem;
+      text-align: center;
+      border-bottom: 1px solid rgba(142, 45, 226, 0.5);
+      backdrop-filter: blur(15px);
+    }
+
+    .back-button {
+      position: absolute;
+      top: 2rem;
+      left: 2rem;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: white;
+      padding: 1rem 2rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: var(--transition-base);
+      box-shadow: 0 10px 20px rgba(142, 45, 226, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .back-button:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(142, 45, 226, 0.7);
+    }
+
+    .header h1 {
+      font-size: 3rem;
+      font-family: 'Montserrat', sans-serif;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-secondary), var(--color-accent));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1rem;
+    }
+
+    .header p {
+      font-size: 1.2rem;
+      color: var(--text-lighter);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Main Container */
+    .main-container {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 2rem;
+      padding: 2rem;
+      max-width: 1600px;
+      margin: 0 auto;
+      min-height: calc(100vh - 200px);
+    }
+
+    .visualization-container {
+      background: rgba(26, 26, 58, 0.7);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid rgba(142, 45, 226, 0.4);
+      box-shadow: var(--card-shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .canvas-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .canvas-wrapper {
+      background: rgba(15, 12, 41, 0.8);
+      border-radius: 15px;
+      padding: 1rem;
+      border: 1px solid rgba(142, 45, 226, 0.3);
+      position: relative;
+    }
+
+    .canvas-wrapper h3 {
+      color: var(--color-primary);
+      margin-bottom: 1rem;
+      text-align: center;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    #canvas-2d, #canvas-3d {
+      width: 100%;
+      height: 300px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(15, 12, 41, 0.9) 0%, rgba(26, 26, 58, 0.9) 100%);
+    }
+
+    .controls-panel {
+      background: rgba(26, 26, 58, 0.7);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid rgba(142, 45, 226, 0.4);
+      box-shadow: var(--card-shadow);
+      height: fit-content;
+    }
+
+    .control-group {
+      margin-bottom: 2rem;
+    }
+
+    .control-group h3 {
+      color: var(--color-primary);
+      margin-bottom: 1rem;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .kernel-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .kernel-btn {
+      background: rgba(142, 45, 226, 0.2);
+      border: 1px solid rgba(142, 45, 226, 0.4);
+      color: var(--text-light);
+      padding: 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: var(--transition-base);
+      text-align: center;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .kernel-btn:hover {
+      background: rgba(142, 45, 226, 0.4);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(142, 45, 226, 0.3);
+    }
+
+    .kernel-btn.active {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      border-color: var(--color-primary);
+      box-shadow: 0 10px 20px rgba(142, 45, 226, 0.5);
+    }
+
+    .kernel-icon {
+      font-size: 1.5rem;
+    }
+
+    .parameter-controls {
+      margin-bottom: 1.5rem;
+    }
+
+    .slider-container {
+      margin-bottom: 1rem;
+    }
+
+    .slider-container label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: var(--text-lighter);
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .slider-container label span {
+      color: var(--color-primary);
+      font-weight: 600;
+    }
+
+    .slider {
+      width: 100%;
+      height: 8px;
+      border-radius: 5px;
+      background: rgba(142, 45, 226, 0.3);
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(142, 45, 226, 0.5);
+    }
+
+    .value-display {
+      background: rgba(142, 45, 226, 0.2);
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 600;
+      color: var(--color-primary);
+      border: 1px solid rgba(142, 45, 226, 0.3);
+      margin-top: 0.5rem;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .control-btn {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: white;
+      border: none;
+      padding: 0.8rem 1.5rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition-base);
+      flex: 1;
+      min-width: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .control-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(142, 45, 226, 0.5);
+    }
+
+    .control-btn.secondary {
+      background: linear-gradient(135deg, var(--color-accent), var(--color-accent2));
+    }
+
+    .info-panel {
+      background: rgba(26, 26, 58, 0.7);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid rgba(142, 45, 226, 0.4);
+      box-shadow: var(--card-shadow);
+      margin-top: 2rem;
+    }
+
+    .info-panel h3 {
+      color: var(--color-primary);
+      margin-bottom: 1rem;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .info-panel p {
+      color: var(--text-lighter);
+      line-height: 1.8;
+      margin-bottom: 1rem;
+    }
+
+    .kernel-formula {
+      background: rgba(142, 45, 226, 0.1);
+      padding: 1.5rem;
+      border-radius: 10px;
+      border: 1px solid rgba(142, 45, 226, 0.3);
+      font-family: 'Courier New', monospace;
+      color: var(--color-accent);
+      text-align: center;
+      margin: 1rem 0;
+      font-size: 1.1rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kernel-formula::before {
+      content: 'FORMULA';
+      position: absolute;
+      top: 0;
+      right: 0;
+      background: var(--color-accent);
+      color: white;
+      font-size: 0.7rem;
+      padding: 0.2rem 0.5rem;
+      border-bottom-left-radius: 5px;
+    }
+
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      overflow-y: auto;
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-content {
+      background: linear-gradient(135deg, var(--background-dark), var(--background-light));
+      margin: 5% auto;
+      padding: 2rem;
+      border-radius: 20px;
+      width: 80%;
+      max-width: 800px;
+      box-shadow: 0 0 50px rgba(142, 45, 226, 0.5);
+      border: 1px solid var(--color-primary);
+      position: relative;
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      font-size: 1.5rem;
+      color: var(--text-lighter);
+      cursor: pointer;
+      transition: var(--transition-base);
+    }
+
+    .close-modal:hover {
+      color: var(--color-accent);
+      transform: rotate(90deg);
+    }
+
+    .modal h2 {
+      color: var(--color-primary);
+      margin-bottom: 1.5rem;
+      font-size: 2rem;
+      border-bottom: 2px solid var(--color-primary);
+      padding-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .modal-section {
+      margin-bottom: 2rem;
+    }
+
+    .modal-section h3 {
+      color: var(--color-secondary);
+      margin-bottom: 1rem;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .kernel-info {
+      background: rgba(142, 45, 226, 0.1);
+      padding: 1.5rem;
+      border-radius: 10px;
+      margin-bottom: 1.5rem;
+      border-left: 4px solid var(--color-accent);
+    }
+
+    .kernel-info h4 {
+      color: var(--color-accent);
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .kernel-info p {
+      margin-bottom: 1rem;
+      line-height: 1.8;
+    }
+
+    .kernel-info ul {
+      margin-left: 1.5rem;
+      line-height: 1.8;
+    }
+
+    .kernel-info li {
+      margin-bottom: 0.5rem;
+    }
+
+    .use-case {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      padding: 1rem;
+      background: rgba(0, 180, 219, 0.1);
+      border-radius: 10px;
+      border-left: 4px solid var(--color-secondary);
+    }
+
+    .use-case-icon {
+      font-size: 1.5rem;
+      color: var(--color-secondary);
+      margin-top: 0.2rem;
+    }
+
+    .use-case-content h4 {
+      color: var(--color-secondary);
+      margin-bottom: 0.5rem;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1200px) {
+      .main-container {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+      
+      .canvas-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 2.5rem;
+      }
+      
+      .main-container {
+        padding: 1rem;
+      }
+      
+      .back-button {
+        position: relative;
+        top: auto;
+        left: auto;
+        margin-bottom: 1rem;
+        display: inline-flex;
+      }
+      
+      .modal-content {
+        width: 95%;
+        padding: 1rem;
+      }
+    }
+
+    /* Tooltip */
+    .tooltip {
+      position: relative;
+      display: inline-block;
+      cursor: help;
+    }
+
+    .tooltip .tooltiptext {
+      visibility: hidden;
+      width: 200px;
+      background-color: rgba(26, 26, 58, 0.9);
+      color: var(--text-light);
+      text-align: center;
+      border-radius: 6px;
+      padding: 0.5rem;
+      position: absolute;
+      z-index: 1;
+      bottom: 125%;
+      left: 50%;
+      transform: translateX(-50%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      border: 1px solid var(--color-primary);
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .tooltip:hover .tooltiptext {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    /* Loading Animation */
+    .loading {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: var(--color-primary);
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .loading::after {
+      content: '';
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--color-primary);
+      border-radius: 50%;
+      border-top-color: transparent;
+      animation: spin 1s linear infinite;
+      margin-left: 10px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <a href="index.html" class="back-button">
+      <i class="fas fa-arrow-left"></i> Back to Platform
+    </a>
+    <h1>Kernel Explorer</h1>
+    <p>Experiment with kernel functions and see real-time transformations of non-linear data into higher dimensions</p>
+  </div>
+
+  <div class="main-container">
+    <div class="visualization-container">
+      <div class="canvas-container">
+        <div class="canvas-wrapper">
+          <h3><i class="fas fa-square"></i> 2D Input Space</h3>
+          <canvas id="canvas-2d"></canvas>
+        </div>
+        <div class="canvas-wrapper">
+          <h3><i class="fas fa-cube"></i> 3D Feature Space</h3>
+          <canvas id="canvas-3d"></canvas>
+        </div>
+      </div>
+      
+      <div class="info-panel">
+        <h3><i class="fas fa-info-circle"></i> Kernel Trick Explanation</h3>
+        <p>The kernel trick allows SVM to work in higher-dimensional spaces without explicitly computing the coordinates in that space. This is particularly useful for non-linearly separable data.</p>
+        <div class="kernel-formula" id="kernel-formula">
+          K(x, y) = ⟨φ(x), φ(y)⟩
+        </div>
+        <button class="control-btn secondary" id="learn-more-btn" style="width: 100%; margin-top: 1rem;">
+          <i class="fas fa-book"></i> Learn More About Kernels
+        </button>
+      </div>
+    </div>
+
+    <div class="controls-panel">
+      <div class="control-group">
+        <h3><i class="fas fa-atom"></i> Kernel Functions</h3>
+        <div class="kernel-selector">
+          <button class="kernel-btn active" data-kernel="linear">
+            <i class="fas fa-grip-lines kernel-icon"></i>
+            Linear
+          </button>
+          <button class="kernel-btn" data-kernel="rbf">
+            <i class="fas fa-bullseye kernel-icon"></i>
+            RBF
+          </button>
+          <button class="kernel-btn" data-kernel="poly">
+            <i class="fas fa-chart-line kernel-icon"></i>
+            Polynomial
+          </button>
+          <button class="kernel-btn" data-kernel="sigmoid">
+            <i class="fas fa-wave-square kernel-icon"></i>
+            Sigmoid
+          </button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <h3><i class="fas fa-sliders-h"></i> Parameters</h3>
+        <div class="parameter-controls">
+          <div class="slider-container">
+            <label for="gamma-slider">
+              <span class="tooltip">Gamma (γ)
+                <span class="tooltiptext">Controls the influence of individual training examples - low values mean far influence, high values mean close influence</span>
+              </span>
+              <span id="gamma-value">1.0</span>
+            </label>
+            <input type="range" id="gamma-slider" class="slider" min="0.1" max="5" step="0.1" value="1">
+          </div>
+
+          <div class="slider-container">
+            <label for="degree-slider">
+              <span class="tooltip">Degree (d)
+                <span class="tooltiptext">Degree of the polynomial kernel function (only for polynomial kernel)</span>
+              </span>
+              <span id="degree-value">3</span>
+            </label>
+            <input type="range" id="degree-slider" class="slider" min="2" max="5" step="1" value="3">
+          </div>
+
+          <div class="slider-container">
+            <label for="coef-slider">
+              <span class="tooltip">Coefficient (r)
+                <span class="tooltiptext">Independent term in kernel function (for polynomial and sigmoid kernels)</span>
+              </span>
+              <span id="coef-value">0.0</span>
+            </label>
+            <input type="range" id="coef-slider" class="slider" min="0" max="2" step="0.1" value="0">
+          </div>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <h3><i class="fas fa-mouse-pointer"></i> Data Controls</h3>
+        <div class="button-group">
+          <button class="control-btn" id="generate-data-btn">
+            <i class="fas fa-random"></i> Generate Data
+          </button>
+          <button class="control-btn secondary" id="clear-data-btn">
+            <i class="fas fa-trash"></i> Clear
+          </button>
+          <button class="control-btn secondary" id="custom-data-btn">
+            <i class="fas fa-draw-polygon"></i> Custom Data
+          </button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <h3><i class="fas fa-eye"></i> View Controls</h3>
+        <div class="button-group">
+          <button class="control-btn" id="reset-view-btn">
+            <i class="fas fa-home"></i> Reset View
+          </button>
+          <button class="control-btn secondary" id="animate-btn">
+            <i class="fas fa-play"></i> Animate
+          </button>
+          <button class="control-btn secondary" id="color-guide-btn">
+            <i class="fas fa-palette"></i> Color Guide
+          </button>
+        </div>
+      </div>
+
+      <div class="info-panel">
+        <h3><i class="fas fa-lightbulb"></i> Kernel Tips</h3>
+        <ul style="margin-left: 1.5rem; line-height: 1.8;">
+          <li>Try different kernels to see how they transform the data</li>
+          <li>Adjust parameters to see their effect on the transformation</li>
+          <li>Watch how the 3D view changes with different kernels</li>
+          <li>Compare linear vs non-linear transformations</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kernel Information Modal -->
+  <div id="kernel-info-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" id="close-kernel-info">&times;</span>
+      <h2><i class="fas fa-atom"></i> Kernel Functions in SVM</h2>
+      
+      <div class="modal-section">
+        <h3><i class="fas fa-magic"></i> What is the Kernel Trick?</h3>
+        <p>The kernel trick is a method for using a linear classifier to solve a non-linear problem by transforming the input space into a higher-dimensional feature space where the data becomes linearly separable.</p>
+        
+        <div class="kernel-formula">
+          K(x, y) = φ(x) · φ(y)
+        </div>
+        
+        <p>Where φ is the transformation function that maps the input space to the feature space, and K is the kernel function that computes the dot product in that feature space without explicitly performing the transformation.</p>
+      </div>
+      
+      <div class="modal-section">
+        <h3><i class="fas fa-question-circle"></i> Why Use Kernels?</h3>
+        <p>Kernels are used in SVM to:</p>
+        <ul style="margin-left: 1.5rem; line-height: 1.8;">
+          <li>Solve non-linear classification problems with linear classifiers</li>
+          <li>Work in high-dimensional feature spaces without explicit computation</li>
+          <li>Handle complex data structures efficiently</li>
+          <li>Provide flexibility through different kernel functions</li>
+        </ul>
+      </div>
+      
+      <div class="modal-section">
+        <h3><i class="fas fa-bolt"></i> When to Use Kernels?</h3>
+        
+        <div class="use-case">
+          <i class="fas fa-check-circle use-case-icon"></i>
+          <div class="use-case-content">
+            <h4>Use Linear Kernel When:</h4>
+            <ul style="margin-left: 1.5rem; line-height: 1.8;">
+              <li>Your data is already linearly separable</li>
+              <li>You have a large number of features (high-dimensional data)</li>
+              <li>You want a simpler, faster model</li>
+            </ul>
+          </div>
+        </div>
+        
+        <div class="use-case">
+          <i class="fas fa-project-diagram use-case-icon"></i>
+          <div class="use-case-content">
+            <h4>Use Non-Linear Kernels When:</h4>
+            <ul style="margin-left: 1.5rem; line-height: 1.8;">
+              <li>Your data is not linearly separable</li>
+              <li>You suspect complex relationships between features</li>
+              <li>You have a reasonable number of training examples</li>
+              <li>Model interpretability is less important than accuracy</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      
+      <div class="modal-section">
+        <h3><i class="fas fa-shapes"></i> Types of Kernel Functions</h3>
+        
+        <div class="kernel-info">
+          <h4><i class="fas fa-grip-lines"></i> Linear Kernel</h4>
+          <div class="kernel-formula">
+            K(x, y) = x · y
+          </div>
+          <p>The simplest kernel function, which performs a standard dot product in the input space. It's equivalent to no transformation at all.</p>
+          <p><strong>Characteristics:</strong></p>
+          <ul>
+            <li>Fastest to compute</li>
+            <li>Works well when data is linearly separable</li>
+            <li>Few parameters to tune</li>
+          </ul>
+        </div>
+        
+        <div class="kernel-info">
+          <h4><i class="fas fa-bullseye"></i> Radial Basis Function (RBF) Kernel</h4>
+          <div class="kernel-formula">
+            K(x, y) = exp(-γ||x - y||²)
+          </div>
+          <p>Also known as the Gaussian kernel, it projects data into an infinite-dimensional space. The γ parameter controls the "reach" of each training example.</p>
+          <p><strong>Characteristics:</strong></p>
+          <ul>
+            <li>Very powerful for complex, non-linear problems</li>
+            <li>γ controls model complexity (high γ = more complex)</li>
+            <li>Works well with no prior knowledge about the data</li>
+          </ul>
+        </div>
+        
+        <div class="kernel-info">
+          <h4><i class="fas fa-chart-line"></i> Polynomial Kernel</h4>
+          <div class="kernel-formula">
+            K(x, y) = (x · y + r)^d
+          </div>
+          <p>Projects data into a feature space of polynomials of degree d. The r parameter adds flexibility to the kernel.</p>
+          <p><strong>Characteristics:</strong></p>
+          <ul>
+            <li>Good for problems where the class separation is polynomial</li>
+            <li>Degree (d) controls model complexity</li>
+            <li>Can become numerically unstable with high degrees</li>
+          </ul>
+        </div>
+        
+        <div class="kernel-info">
+          <h4><i class="fas fa-wave-square"></i> Sigmoid Kernel</h4>
+          <div class="kernel-formula">
+            K(x, y) = tanh(γ(x · y) + r)
+          </div>
+          <p>Similar to the activation function used in neural networks. It's not always valid (i.e., may not correspond to a feature space).</p>
+          <p><strong>Characteristics:</strong></p>
+          <ul>
+            <li>Inspired by neural network activation functions</li>
+            <li>Can be used to create neural network-like models</li>
+            <li>Not always positive definite (may not work for all problems)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Color Guide Modal -->
+  <div id="color-guide-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" id="close-color-guide">&times;</span>
+      <h2><i class="fas fa-palette"></i> Visualization Color Guide</h2>
+      
+      <div class="modal-section">
+        <h3><i class="fas fa-square"></i> 2D Input Space</h3>
+        <ul style="margin-left: 1.5rem; line-height: 1.8;">
+          <li><strong style="color: #F37335;">Orange points</strong>: Class 1 (y = +1)</li>
+          <li><strong style="color: #00B4DB;">Blue points</strong>: Class -1 (y = -1)</li>
+          <li><strong>Gray grid</strong>: Coordinate system in original 2D space</li>
+        </ul>
+      </div>
+      
+      <div class="modal-section">
+        <h3><i class="fas fa-cube"></i> 3D Feature Space</h3>
+        <ul style="margin-left: 1.5rem; line-height: 1.8;">
+          <li><strong style="color: #F37335;">Orange points</strong>: Class 1 (y = +1) transformed to 3D</li>
+          <li><strong style="color: #00B4DB;">Blue points</strong>: Class -1 (y = -1) transformed to 3D</li>
+          <li><strong>Gray grid</strong>: Coordinate system in transformed 3D space</li>
+          <li><strong>Red/Green/Blue axes</strong>: X/Y/Z directions respectively</li>
+        </ul>
+        
+        <p>The Z-axis represents the additional dimension created by the kernel transformation. The height (z-value) of each point shows how the kernel function has mapped the original 2D point into the higher-dimensional space.</p>
+      </div>
+      
+      <div class="modal-section">
+        <h3><i class="fas fa-lightbulb"></i> Interpretation Tips</h3>
+        <ul style="margin-left: 1.5rem; line-height: 1.8;">
+          <li>Look for separation between classes in the 3D view</li>
+          <li>Notice how different kernels create different 3D shapes</li>
+          <li>Watch how parameter changes affect the transformation</li>
+          <li>Compare the 2D and 3D views to understand the mapping</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Global variables
+    let scene2D, scene3D, camera2D, camera3D, renderer2D, renderer3D;
+    let points2D = [], points3D = [];
+    let currentKernel = 'linear';
+    let gamma = 1.0;
+    let degree = 3;
+    let coef = 0.0;
+    let isAnimating = false;
+    let animationId = null;
+    let currentData = [];
+
+    // Kernel functions
+    const kernels = {
+      linear: (x1, x2) => x1[0] * x2[0] + x1[1] * x2[1],
+      rbf: (x1, x2) => Math.exp(-gamma * (Math.pow(x1[0] - x2[0], 2) + Math.pow(x1[1] - x2[1], 2))),
+      poly: (x1, x2) => Math.pow(x1[0] * x2[0] + x1[1] * x2[1] + coef, degree),
+      sigmoid: (x1, x2) => Math.tanh(gamma * (x1[0] * x2[0] + x1[1] * x2[1]) + coef)
+    };
+
+    // Initialize 2D canvas
+    function init2D() {
+      const canvas = document.getElementById('canvas-2d');
+      const ctx = canvas.getContext('2d');
+      
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+      
+      return { canvas, ctx };
+    }
+
+    // Initialize 3D scene
+    function init3D() {
+      const canvas = document.getElementById('canvas-3d');
+      const width = canvas.offsetWidth;
+      const height = canvas.offsetHeight;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0f0c29);
+
+      const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+      camera.position.set(5, 5, 5);
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+      renderer.setSize(width, height);
+
+      // Lighting
+      const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+      scene.add(ambientLight);
+
+      const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+      directionalLight.position.set(10, 10, 5);
+      scene.add(directionalLight);
+
+      // Grid helper
+      const gridHelper = new THREE.GridHelper(10, 10, 0x444444, 0x222222);
+      scene.add(gridHelper);
+
+      // Axes helper
+      const axesHelper = new THREE.AxesHelper(3);
+      scene.add(axesHelper);
+
+      // Controls
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.05;
+
+      return { scene, camera, renderer, controls };
+    }
+
+    // Generate sample data
+    function generateData(type = 'circle') {
+      const data = [];
+      const numPoints = 50;
+
+      if (type === 'circle') {
+        // Circular data (non-linearly separable in 2D)
+        for (let i = 0; i < numPoints; i++) {
+          const angle = (i / numPoints) * 2 * Math.PI;
+          const radius = 1 + Math.random() * 0.5;
+          const x = Math.cos(angle) * radius;
+          const y = Math.sin(angle) * radius;
+          const class_ = i < numPoints / 2 ? 1 : -1;
+          
+          data.push({ x, y, class: class_ });
+        }
+      } else if (type === 'xor') {
+        // XOR-like data
+        for (let i = 0; i < numPoints; i++) {
+          const x = (Math.random() - 0.5) * 4;
+          const y = (Math.random() - 0.5) * 4;
+          const class_ = (x * y > 0) ? 1 : -1;
+          data.push({ x, y, class: class_ });
+        }
+      } else if (type === 'moons') {
+        // Two moons data
+        for (let i = 0; i < numPoints; i++) {
+          const angle = (i / numPoints) * Math.PI;
+          const radius = 1 + Math.random() * 0.3;
+          if (i < numPoints / 2) {
+            // First moon
+            const x = Math.cos(angle) * radius;
+            const y = Math.sin(angle) * radius - 0.5;
+            data.push({ x, y, class: 1 });
+          } else {
+            // Second moon
+            const x = 1 - Math.cos(angle) * radius;
+            const y = 0.5 - Math.sin(angle) * radius;
+            data.push({ x, y, class: -1 });
+          }
+        }
+      }
+
+      return data;
+    }
+
+    // Draw 2D points
+    function draw2D(data) {
+      const { canvas, ctx } = init2D();
+      
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      // Draw grid
+      ctx.strokeStyle = 'rgba(142, 45, 226, 0.2)';
+      ctx.lineWidth = 1;
+      
+      for (let i = 0; i <= 10; i++) {
+        const pos = (i / 10) * canvas.width;
+        ctx.beginPath();
+        ctx.moveTo(pos, 0);
+        ctx.lineTo(pos, canvas.height);
+        ctx.stroke();
+        
+        ctx.beginPath();
+        ctx.moveTo(0, pos);
+        ctx.lineTo(canvas.width, pos);
+        ctx.stroke();
+      }
+
+      // Draw axes
+      ctx.strokeStyle = 'rgba(142, 45, 226, 0.5)';
+      ctx.lineWidth = 2;
+      
+      // X axis
+      ctx.beginPath();
+      ctx.moveTo(0, canvas.height / 2);
+      ctx.lineTo(canvas.width, canvas.height / 2);
+      ctx.stroke();
+      
+      // Y axis
+      ctx.beginPath();
+      ctx.moveTo(canvas.width / 2, 0);
+      ctx.lineTo(canvas.width / 2, canvas.height);
+      ctx.stroke();
+
+      // Draw points
+      data.forEach(point => {
+        const x = (point.x + 2) / 4 * canvas.width;
+        const y = (point.y + 2) / 4 * canvas.height;
+        
+        ctx.beginPath();
+        ctx.arc(x, y, 6, 0, 2 * Math.PI);
+        ctx.fillStyle = point.class > 0 ? '#F37335' : '#00B4DB';
+        ctx.fill();
+        ctx.strokeStyle = 'white';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+    }
+
+    // Transform points to 3D
+    function transformTo3D(data) {
+      const transformed = [];
+      
+      data.forEach(point => {
+        const x = point.x;
+        const y = point.y;
+        let z = 0;
+        
+        // Apply kernel transformation
+        switch (currentKernel) {
+          case 'linear':
+            z = 0; // Linear kernel doesn't transform to higher dimension
+            break;
+          case 'rbf':
+            // RBF kernel maps to infinite dimensions, but we can visualize a 3D projection
+            z = Math.exp(-gamma * (x * x + y * y));
+            break;
+          case 'poly':
+            // Polynomial kernel of degree d maps to (n+d choose d) dimensions
+            z = Math.pow(x * x + y * y + coef, degree / 2);
+            break;
+          case 'sigmoid':
+            // Sigmoid kernel creates a neural network-like transformation
+            z = Math.tanh(gamma * (x * x + y * y) + coef);
+            break;
+        }
+        
+        transformed.push({ x, y, z, class: point.class });
+      });
+      
+      return transformed;
+    }
+
+    // Draw 3D points
+    function draw3D(data) {
+      // Clear existing points
+      scene3D.children = scene3D.children.filter(child => 
+        child.type === 'GridHelper' || child.type === 'AxesHelper' || 
+        child.type === 'DirectionalLight' || child.type === 'AmbientLight'
+      );
+
+      // Add new points
+      data.forEach(point => {
+        const geometry = new THREE.SphereGeometry(0.1, 16, 16);
+        const material = new THREE.MeshPhongMaterial({
+          color: point.class > 0 ? 0xF37335 : 0x00B4DB
+        });
+        
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.position.set(point.x * 2, point.z * 2, point.y * 2);
+        scene3D.add(mesh);
+      });
+    }
+
+    // Update kernel formula display
+    function updateFormula() {
+      const formulas = {
+        linear: 'K(x, y) = x₁y₁ + x₂y₂',
+        rbf: `K(x, y) = exp(-γ||x-y||²)  [γ = ${gamma.toFixed(2)}]`,
+        poly: `K(x, y) = (x·y + r)^d  [d = ${degree}, r = ${coef.toFixed(2)}]`,
+        sigmoid: `K(x, y) = tanh(γ(x·y) + r)  [γ = ${gamma.toFixed(2)}, r = ${coef.toFixed(2)}]`
+      };
+      
+      document.getElementById('kernel-formula').textContent = formulas[currentKernel];
+    }
+
+    // Animation loop
+    function animate() {
+      requestAnimationFrame(animate);
+      renderer3D.render(scene3D, camera3D);
+    }
+
+    // Parameter animation
+    function animateParameters() {
+      if (!isAnimating) return;
+      
+      // Animate gamma for demonstration
+      const gammaSlider = document.getElementById('gamma-slider');
+      let currentGamma = parseFloat(gammaSlider.value);
+      currentGamma += 0.02;
+      if (currentGamma > 5) currentGamma = 0.1;
+      gammaSlider.value = currentGamma;
+      gamma = currentGamma;
+      document.getElementById('gamma-value').textContent = currentGamma.toFixed(1);
+      
+      // Update visualization
+      draw3D(transformTo3D(currentData));
+      updateFormula();
+      
+      animationId = requestAnimationFrame(animateParameters);
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      const { scene, camera, renderer, controls } = init3D();
+      scene3D = scene;
+      camera3D = camera;
+      renderer3D = renderer;
+      
+      currentData = generateData();
+      draw2D(currentData);
+      draw3D(transformTo3D(currentData));
+      updateFormula();
+      animate();
+
+      // Event listeners
+      document.querySelectorAll('.kernel-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.kernel-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentKernel = btn.dataset.kernel;
+          draw3D(transformTo3D(currentData));
+          updateFormula();
+        });
+      });
+
+      // Parameter sliders
+      document.getElementById('gamma-slider').addEventListener('input', (e) => {
+        gamma = parseFloat(e.target.value);
+        document.getElementById('gamma-value').textContent = gamma.toFixed(1);
+        draw3D(transformTo3D(currentData));
+        updateFormula();
+      });
+
+      document.getElementById('degree-slider').addEventListener('input', (e) => {
+        degree = parseInt(e.target.value);
+        document.getElementById('degree-value').textContent = degree;
+        draw3D(transformTo3D(currentData));
+        updateFormula();
+      });
+
+      document.getElementById('coef-slider').addEventListener('input', (e) => {
+        coef = parseFloat(e.target.value);
+        document.getElementById('coef-value').textContent = coef.toFixed(1);
+        draw3D(transformTo3D(currentData));
+        updateFormula();
+      });
+
+      // Control buttons
+      document.getElementById('generate-data-btn').addEventListener('click', () => {
+        const types = ['circle', 'xor', 'moons'];
+        const type = types[Math.floor(Math.random() * types.length)];
+        currentData = generateData(type);
+        draw2D(currentData);
+        draw3D(transformTo3D(currentData));
+      });
+
+      document.getElementById('clear-data-btn').addEventListener('click', () => {
+        currentData = [];
+        draw2D(currentData);
+        draw3D(transformTo3D(currentData));
+      });
+
+      document.getElementById('custom-data-btn').addEventListener('click', () => {
+        alert('Custom data feature would be implemented here. In a full implementation, users could click to add points or upload their own dataset.');
+      });
+
+      document.getElementById('reset-view-btn').addEventListener('click', () => {
+        camera3D.position.set(5, 5, 5);
+        controls.reset();
+      });
+
+      document.getElementById('animate-btn').addEventListener('click', () => {
+        isAnimating = !isAnimating;
+        const btn = document.getElementById('animate-btn');
+        if (isAnimating) {
+          btn.innerHTML = '<i class="fas fa-pause"></i> Pause';
+          animateParameters();
+        } else {
+          btn.innerHTML = '<i class="fas fa-play"></i> Animate';
+          cancelAnimationFrame(animationId);
+        }
+      });
+
+      // Modal controls
+      document.getElementById('learn-more-btn').addEventListener('click', () => {
+        document.getElementById('kernel-info-modal').style.display = 'block';
+        document.body.style.overflow = 'hidden';
+      });
+
+      document.getElementById('color-guide-btn').addEventListener('click', () => {
+        document.getElementById('color-guide-modal').style.display = 'block';
+        document.body.style.overflow = 'hidden';
+      });
+
+      document.getElementById('close-kernel-info').addEventListener('click', () => {
+        document.getElementById('kernel-info-modal').style.display = 'none';
+        document.body.style.overflow = 'auto';
+      });
+
+      document.getElementById('close-color-guide').addEventListener('click', () => {
+        document.getElementById('color-guide-modal').style.display = 'none';
+        document.body.style.overflow = 'auto';
+      });
+
+      // Close modals when clicking outside
+      window.addEventListener('click', (e) => {
+        if (e.target.classList.contains('modal')) {
+          document.querySelectorAll('.modal').forEach(modal => {
+            modal.style.display = 'none';
+          });
+          document.body.style.overflow = 'auto';
+        }
+      });
+
+      // Handle window resize
+      window.addEventListener('resize', () => {
+        const { canvas, ctx } = init2D();
+        draw2D(currentData);
+        
+        const canvas3D = document.getElementById('canvas-3d');
+        const width = canvas3D.offsetWidth;
+        const height = canvas3D.offsetHeight;
+        
+        camera3D.aspect = width / height;
+        camera3D.updateProjectionMatrix();
+        renderer3D.setSize(width, height);
+      });
+    });
+  </script>
+</body>
+</html>

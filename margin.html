@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Margin Optimization | SVM Learning Platform</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --color-primary: #8E2DE2;
+      --color-primary-light: #4A00E0;
+      --color-secondary: #00B4DB;
+      --color-accent: #F37335;
+      --color-accent2: #FDC830;
+      --color-accent3: #11998e;
+      --color-accent4: #38ef7d;
+      --color-accent5: #ED213A;
+      --background-dark: #0f0c29;
+      --background-light: #1a1a3a;
+      --text-light: #f8f9fa;
+      --text-lighter: #d1d1ff;
+      --card-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+      --card-shadow-hover: 0 25px 50px rgba(142, 45, 226, 0.6);
+      --transition-base: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, var(--background-dark) 0%, #24243e 100%);
+      color: var(--text-light);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    .header {
+      background: linear-gradient(135deg, rgba(15, 12, 41, 0.95) 0%, rgba(26, 26, 58, 0.95) 100%);
+      padding: 2rem;
+      text-align: center;
+      border-bottom: 1px solid rgba(142, 45, 226, 0.5);
+      backdrop-filter: blur(15px);
+    }
+
+    .back-button {
+      position: absolute;
+      top: 2rem;
+      left: 2rem;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: white;
+      padding: 1rem 2rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: var(--transition-base);
+      box-shadow: 0 10px 20px rgba(142, 45, 226, 0.5);
+    }
+
+    .back-button:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(142, 45, 226, 0.7);
+    }
+
+    .header h1 {
+      font-size: 3rem;
+      font-family: 'Montserrat', sans-serif;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-secondary), var(--color-accent));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1rem;
+    }
+
+    .header p {
+      font-size: 1.2rem;
+      color: var(--text-lighter);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .main-container {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 2rem;
+      padding: 2rem;
+      max-width: 1600px;
+      margin: 0 auto;
+      min-height: calc(100vh - 200px);
+    }
+
+    .visualization-container {
+      background: rgba(26, 26, 58, 0.7);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid rgba(142, 45, 226, 0.4);
+      box-shadow: var(--card-shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #margin-canvas {
+      width: 100%;
+      height: 500px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, rgba(15, 12, 41, 0.9) 0%, rgba(26, 26, 58, 0.9) 100%);
+      border: 1px solid rgba(142, 45, 226, 0.3);
+    }
+
+    .controls-panel {
+      background: rgba(26, 26, 58, 0.7);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid rgba(142, 45, 226, 0.4);
+      box-shadow: var(--card-shadow);
+      height: fit-content;
+    }
+
+    .control-group {
+      margin-bottom: 2rem;
+    }
+
+    .control-group h3 {
+      color: var(--color-primary);
+      margin-bottom: 1rem;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .slider-container {
+      margin-bottom: 1rem;
+    }
+
+    .slider-container label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: var(--text-lighter);
+      font-weight: 500;
+    }
+
+    .slider {
+      width: 100%;
+      height: 8px;
+      border-radius: 5px;
+      background: rgba(142, 45, 226, 0.3);
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(142, 45, 226, 0.5);
+    }
+
+    .value-display {
+      background: rgba(142, 45, 226, 0.2);
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 600;
+      color: var(--color-primary);
+      border: 1px solid rgba(142, 45, 226, 0.3);
+      margin-top: 0.5rem;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .control-btn {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: white;
+      border: none;
+      padding: 0.8rem 1.5rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition-base);
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .control-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(142, 45, 226, 0.5);
+    }
+
+    .control-btn.secondary {
+      background: linear-gradient(135deg, var(--color-accent), var(--color-accent2));
+    }
+
+    .info-panel {
+      background: rgba(26, 26, 58, 0.7);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid rgba(142, 45, 226, 0.4);
+      box-shadow: var(--card-shadow);
+      margin-top: 2rem;
+    }
+
+    .info-panel h3 {
+      color: var(--color-primary);
+      margin-bottom: 1rem;
+      font-size: 1.3rem;
+    }
+
+    .info-panel p {
+      color: var(--text-lighter);
+      line-height: 1.8;
+      margin-bottom: 1rem;
+    }
+
+    .math-formula {
+      background: rgba(142, 45, 226, 0.1);
+      padding: 1rem;
+      border-radius: 10px;
+      border: 1px solid rgba(142, 45, 226, 0.3);
+      font-family: 'Courier New', monospace;
+      color: var(--color-accent);
+      text-align: center;
+      margin: 1rem 0;
+      font-size: 1.1rem;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .metric {
+      background: rgba(142, 45, 226, 0.1);
+      padding: 1rem;
+      border-radius: 10px;
+      border: 1px solid rgba(142, 45, 226, 0.2);
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 0.9rem;
+      color: var(--text-lighter);
+      margin-bottom: 0.5rem;
+    }
+
+    .metric-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+
+    /* New Learn More Section */
+    .learn-more-section {
+      background: rgba(26, 26, 58, 0.7);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 2rem;
+      margin: 2rem;
+      border: 1px solid rgba(142, 45, 226, 0.4);
+      box-shadow: var(--card-shadow);
+      display: none; /* Initially hidden */
+    }
+
+    .learn-more-section h2 {
+      color: var(--color-primary);
+      font-size: 2rem;
+      margin-bottom: 1.5rem;
+      text-align: center;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .learn-more-section h3 {
+      color: var(--color-secondary);
+      font-size: 1.5rem;
+      margin: 1.5rem 0 1rem;
+      border-bottom: 2px solid rgba(142, 45, 226, 0.3);
+      padding-bottom: 0.5rem;
+    }
+
+    .learn-more-section ul {
+      margin-left: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .learn-more-section li {
+      margin-bottom: 0.5rem;
+      color: var(--text-lighter);
+    }
+
+    .tip-box {
+      background: rgba(142, 45, 226, 0.1);
+      border-left: 4px solid var(--color-primary);
+      padding: 1rem;
+      margin: 1rem 0;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .tip-box h4 {
+      color: var(--color-accent);
+      margin-bottom: 0.5rem;
+    }
+
+    /* New toggle button */
+    .toggle-learn-more {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: white;
+      border: none;
+      padding: 1rem 2rem;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition-base);
+      box-shadow: 0 10px 20px rgba(142, 45, 226, 0.5);
+      display: block;
+      margin: 2rem auto;
+      font-size: 1.1rem;
+    }
+
+    .toggle-learn-more:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 30px rgba(142, 45, 226, 0.7);
+    }
+
+    .toggle-learn-more i {
+      margin-right: 0.5rem;
+    }
+
+    /* Color guide section */
+    .color-guide-section {
+      background: rgba(26, 26, 58, 0.7);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 2rem;
+      margin: 2rem;
+      border: 1px solid rgba(142, 45, 226, 0.4);
+      box-shadow: var(--card-shadow);
+      display: none; /* Initially hidden */
+    }
+
+    .color-guide-section h2 {
+      color: var(--color-primary);
+      font-size: 2rem;
+      margin-bottom: 1.5rem;
+      text-align: center;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .color-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin: 2rem 0;
+      justify-content: center;
+    }
+
+    .color-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .color-sample {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid white;
+    }
+
+    @media (max-width: 1200px) {
+      .main-container {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 2.5rem;
+      }
+      
+      .main-container {
+        padding: 1rem;
+      }
+      
+      .back-button {
+        position: relative;
+        top: auto;
+        left: auto;
+        margin-bottom: 1rem;
+        display: inline-block;
+      }
+      
+      .metric-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .learn-more-section, .color-guide-section {
+        margin: 1rem;
+        padding: 1.5rem;
+      }
+      
+      .toggle-learn-more, .toggle-color-guide {
+        margin: 1rem auto;
+        padding: 0.8rem 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <a href="index.html" class="back-button">
+      <i class="fas fa-arrow-left"></i> Back to Platform
+    </a>
+    <h1>Margin Optimization</h1>
+    <p>Visualize maximum margin classification with interactive examples and mathematical explanations</p>
+  </div>
+
+  <div class="main-container">
+    <div class="visualization-container">
+      <canvas id="margin-canvas"></canvas>
+      
+      <div class="info-panel">
+        <h3><i class="fas fa-info-circle"></i> Maximum Margin Principle</h3>
+        <p>The goal of SVM is to find the hyperplane that maximizes the margin between classes. The margin is the distance between the hyperplane and the nearest data points from each class.</p>
+        <div class="math-formula">
+          max(2/||w||) subject to y_i(w·x_i + b) ≥ 1
+        </div>
+        <div class="metric-grid">
+          <div class="metric">
+            <div class="metric-label">Margin Width</div>
+            <div class="metric-value" id="margin-width">2.0</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Support Vectors</div>
+            <div class="metric-value" id="support-count">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls-panel">
+      <div class="control-group">
+        <h3><i class="fas fa-ruler-horizontal"></i> Margin Controls</h3>
+        
+        <div class="slider-container">
+          <label for="margin-slider">Margin Width</label>
+          <input type="range" id="margin-slider" class="slider" min="0.5" max="3" step="0.1" value="2">
+          <div class="value-display" id="margin-value">2.0</div>
+        </div>
+
+        <div class="slider-container">
+          <label for="noise-slider">Data Noise</label>
+          <input type="range" id="noise-slider" class="slider" min="0" max="0.5" step="0.05" value="0.1">
+          <div class="value-display" id="noise-value">0.1</div>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <h3><i class="fas fa-mouse-pointer"></i> Data Controls</h3>
+        
+        <div class="slider-container">
+          <label for="points-slider">Number of Points</label>
+          <input type="range" id="points-slider" class="slider" min="10" max="100" step="10" value="50">
+          <div class="value-display" id="points-value">50</div>
+        </div>
+
+        <div class="button-group">
+          <button class="control-btn" id="generate-data-btn">
+            <i class="fas fa-random"></i> Generate Data
+          </button>
+          <button class="control-btn secondary" id="optimize-btn">
+            <i class="fas fa-magic"></i> Optimize
+          </button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <h3><i class="fas fa-eye"></i> Display Options</h3>
+        
+        <div class="button-group">
+          <button class="control-btn" id="show-margin-btn">
+            <i class="fas fa-eye"></i> Show Margin
+          </button>
+          <button class="control-btn secondary" id="show-support-btn">
+            <i class="fas fa-star"></i> Show Support Vectors
+          </button>
+        </div>
+      </div>
+
+      <div class="button-group" style="margin-top: 2rem;">
+        <button class="control-btn secondary" id="how-it-works-btn">
+          <i class="fas fa-question-circle"></i> How It Works
+        </button>
+        <button class="control-btn" id="learn-more-btn">
+          <i class="fas fa-book"></i> Learn More
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Learn More Section -->
+  <button class="toggle-learn-more" id="toggle-learn-more">
+    <i class="fas fa-book"></i> Learn More About Margins
+  </button>
+
+  <div class="learn-more-section" id="learn-more-section">
+    <h2>Understanding Margins in SVM</h2>
+    
+    <h3>What is Margin in SVM?</h3>
+    <p>Margin is the distance between the decision boundary (hyperplane) and the closest data points from each class in a Support Vector Machine (SVM). It represents the "safety zone" that separates different classes of data.</p>
+    
+    <h3>What are Support Vectors?</h3>
+    <p>Support vectors are the data points that lie closest to the decision boundary. These points are critical because they:</p>
+    <ul>
+      <li>Define the position of the hyperplane</li>
+      <li>Determine the width of the margin</li>
+      <li>Are the only points that affect the final model (other points can be removed without changing the result)</li>
+    </ul>
+    
+    <h3>Why We Need Margin</h3>
+    <ul>
+      <li><strong>Better Generalization</strong>: Maximizing margin helps create a model that generalizes better to unseen data</li>
+      <li><strong>Robustness</strong>: Larger margins make the model more resistant to noise in the data</li>
+      <li><strong>Optimal Separation</strong>: Finds the most balanced separation between classes</li>
+    </ul>
+    
+    <h3>Where Margin is Used</h3>
+    <ul>
+      <li>Text classification (spam detection)</li>
+      <li>Image recognition</li>
+      <li>Bioinformatics (protein classification)</li>
+      <li>Handwriting recognition</li>
+      <li>Medical diagnosis</li>
+    </ul>
+    
+    <h3>Advantages of Large Margins</h3>
+    <ul>
+      <li><strong>Improved Accuracy</strong>: Better performance on new, unseen data</li>
+      <li><strong>Clear Decision Boundary</strong>: Easier to interpret results</li>
+      <li><strong>Fewer Support Vectors</strong>: Simpler model with only the most critical data points</li>
+      <li><strong>Noise Tolerance</strong>: More resistant to outliers and mislabeled data</li>
+    </ul>
+    
+    <h3>How Noisy Data Affects Margins</h3>
+    <ul>
+      <li><strong>Low Noise</strong>: Clean, well-separated data allows for larger margins</li>
+      <li><strong>High Noise</strong>: The margin must shrink to accommodate misclassified points</li>
+      <li><strong>Trade-off</strong>: Larger margins may misclassify some points, while smaller margins fit training data better but may not generalize</li>
+    </ul>
+    
+    <div class="tip-box">
+      <h4>Practical Tips for This Tool</h4>
+      <ul>
+        <li>Start with low noise and observe how the margin can be large</li>
+        <li>Increase noise gradually to see how the margin must shrink</li>
+        <li>Click "Optimize" after changing data to find the best margin automatically</li>
+        <li>Toggle support vectors to see which points are most important</li>
+      </ul>
+    </div>
+    
+    <h3>Mathematical Insight</h3>
+    <p>The SVM optimization problem is:</p>
+    <div class="math-formula">
+      max(2/||w||) subject to y_i(w·x_i + b) ≥ 1
+    </div>
+    <p>Where:</p>
+    <ul>
+      <li><strong>w</strong> is the weight vector</li>
+      <li><strong>b</strong> is the bias term</li>
+      <li><strong>y_i</strong> are the class labels</li>
+      <li><strong>x_i</strong> are the data points</li>
+    </ul>
+    <p>This tool visually demonstrates these concepts with interactive examples.</p>
+  </div>
+
+  <!-- Color Guide Section -->
+  <button class="toggle-learn-more toggle-color-guide" id="toggle-color-guide">
+    <i class="fas fa-palette"></i> Color Guide & How It Works
+  </button>
+
+  <div class="color-guide-section" id="color-guide-section">
+    <h2>Color Guide & Visualization Explanation</h2>
+    
+    <h3>Visual Elements and Their Meanings</h3>
+    
+    <div class="color-legend">
+      <div class="color-item">
+        <div class="color-sample" style="background: #8E2DE2;"></div>
+        <span>Decision Boundary (Hyperplane)</span>
+      </div>
+      <div class="color-item">
+        <div class="color-sample" style="background: rgba(142, 45, 226, 0.1);"></div>
+        <span>Margin Area</span>
+      </div>
+      <div class="color-item">
+        <div class="color-sample" style="background: #F37335;"></div>
+        <span>Class 1 Points</span>
+      </div>
+      <div class="color-item">
+        <div class="color-sample" style="background: #00B4DB;"></div>
+        <span>Class -1 Points</span>
+      </div>
+      <div class="color-item">
+        <div class="color-sample" style="background: #FDC830;"></div>
+        <span>Support Vectors</span>
+      </div>
+    </div>
+    
+    <h3>What Happens When You Change Margin Width</h3>
+    <p>When you adjust the margin width slider:</p>
+    <ul>
+      <li><strong>Increasing margin</strong>:
+        <ul>
+          <li>The purple margin area becomes wider</li>
+          <li>The decision boundary (dark purple line) may shift position</li>
+          <li>More points may become support vectors (yellow circles)</li>
+          <li>Some points might fall inside the margin or be misclassified</li>
+        </ul>
+      </li>
+      <li><strong>Decreasing margin</strong>:
+        <ul>
+          <li>The purple margin area becomes narrower</li>
+          <li>Fewer points become support vectors</li>
+          <li>The model fits the training data more closely</li>
+          <li>May lead to overfitting if margin is too small</li>
+        </ul>
+      </li>
+    </ul>
+    
+    <h3>Understanding the Color Changes</h3>
+    <p>The visualization uses color to represent different concepts:</p>
+    <ul>
+      <li><strong>Purple shades</strong>: Represent the decision boundary and margin area</li>
+      <li><strong>Orange points</strong>: Belong to Class 1 (positive class)</li>
+      <li><strong>Blue points</strong>: Belong to Class -1 (negative class)</li>
+      <li><strong>Yellow circles</strong>: Highlight the support vectors</li>
+    </ul>
+    
+    <h3>How Noise Affects the Visualization</h3>
+    <p>When you increase the noise level:</p>
+    <ul>
+      <li>Points become more scattered and may overlap</li>
+      <li>The optimal margin becomes smaller</li>
+      <li>More points may violate the margin boundaries</li>
+      <li>Support vectors may change more frequently</li>
+    </ul>
+    
+    <div class="tip-box">
+      <h4>Interactive Exploration Tips</h4>
+      <ul>
+        <li>Try adjusting margin width while keeping noise constant to see the trade-off</li>
+        <li>Observe how support vectors change as you modify parameters</li>
+        <li>Use the "Optimize" button to find the best margin for current data</li>
+        <li>Toggle margin visibility to focus on different aspects</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    // Global variables
+    let canvas, ctx;
+    let data = [];
+    let marginWidth = 2.0;
+    let noise = 0.1;
+    let showMargin = true;
+    let showSupportVectors = true;
+    let supportVectors = [];
+
+    // Initialize canvas
+    function initCanvas() {
+      canvas = document.getElementById('margin-canvas');
+      ctx = canvas.getContext('2d');
+      
+      // Set canvas size
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+    }
+
+    // Generate sample data
+    function generateData(numPoints) {
+      data = [];
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2;
+      
+      for (let i = 0; i < numPoints; i++) {
+        const angle = (i / numPoints) * 2 * Math.PI;
+        const radius = 100 + Math.random() * 50;
+        const x = centerX + Math.cos(angle) * radius + (Math.random() - 0.5) * noise * 100;
+        const y = centerY + Math.sin(angle) * radius + (Math.random() - 0.5) * noise * 100;
+        const class_ = i < numPoints / 2 ? 1 : -1;
+        
+        data.push({ x, y, class: class_ });
+      }
+    }
+
+    // Calculate optimal hyperplane
+    function calculateHyperplane() {
+      // Simple linear separation for demonstration
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2;
+      
+      return {
+        slope: 0,
+        intercept: centerY,
+        margin: marginWidth * 50
+      };
+    }
+
+    // Find support vectors
+    function findSupportVectors(hyperplane) {
+      supportVectors = data.filter(point => {
+        const distance = Math.abs(point.y - hyperplane.intercept);
+        return distance <= hyperplane.margin + 10;
+      });
+    }
+
+    // Draw everything
+    function draw() {
+      // Clear canvas
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      // Draw grid
+      drawGrid();
+      
+      // Calculate hyperplane
+      const hyperplane = calculateHyperplane();
+      
+      // Find support vectors
+      findSupportVectors(hyperplane);
+      
+      // Draw margin
+      if (showMargin) {
+        drawMargin(hyperplane);
+      }
+      
+      // Draw hyperplane
+      drawHyperplane(hyperplane);
+      
+      // Draw points
+      drawPoints();
+      
+      // Draw support vectors
+      if (showSupportVectors) {
+        drawSupportVectors();
+      }
+      
+      // Update metrics
+      updateMetrics(hyperplane);
+    }
+
+    // Draw grid
+    function drawGrid() {
+      ctx.strokeStyle = 'rgba(142, 45, 226, 0.2)';
+      ctx.lineWidth = 1;
+      
+      for (let i = 0; i <= 10; i++) {
+        const x = (i / 10) * canvas.width;
+        const y = (i / 10) * canvas.height;
+        
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+        
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+      }
+    }
+
+    // Draw margin
+    function drawMargin(hyperplane) {
+      const marginY1 = hyperplane.intercept + hyperplane.margin;
+      const marginY2 = hyperplane.intercept - hyperplane.margin;
+      
+      ctx.fillStyle = 'rgba(142, 45, 226, 0.1)';
+      ctx.fillRect(0, marginY2, canvas.width, marginY1 - marginY2);
+      
+      ctx.strokeStyle = 'rgba(142, 45, 226, 0.3)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 5]);
+      
+      ctx.beginPath();
+      ctx.moveTo(0, marginY1);
+      ctx.lineTo(canvas.width, marginY1);
+      ctx.stroke();
+      
+      ctx.beginPath();
+      ctx.moveTo(0, marginY2);
+      ctx.lineTo(canvas.width, marginY2);
+      ctx.stroke();
+      
+      ctx.setLineDash([]);
+    }
+
+    // Draw hyperplane
+    function drawHyperplane(hyperplane) {
+      ctx.strokeStyle = '#8E2DE2';
+      ctx.lineWidth = 3;
+      
+      ctx.beginPath();
+      ctx.moveTo(0, hyperplane.intercept);
+      ctx.lineTo(canvas.width, hyperplane.intercept);
+      ctx.stroke();
+    }
+
+    // Draw points
+    function drawPoints() {
+      data.forEach(point => {
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, 6, 0, 2 * Math.PI);
+        ctx.fillStyle = point.class > 0 ? '#F37335' : '#00B4DB';
+        ctx.fill();
+        ctx.strokeStyle = 'white';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+    }
+
+    // Draw support vectors
+    function drawSupportVectors() {
+      supportVectors.forEach(point => {
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, 10, 0, 2 * Math.PI);
+        ctx.fillStyle = '#FDC830';
+        ctx.fill();
+        ctx.strokeStyle = 'white';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      });
+    }
+
+    // Update metrics
+    function updateMetrics(hyperplane) {
+      document.getElementById('margin-width').textContent = (hyperplane.margin / 50).toFixed(1);
+      document.getElementById('support-count').textContent = supportVectors.length;
+    }
+
+    // Toggle sections
+    function toggleSection(sectionId, buttonId) {
+      const section = document.getElementById(sectionId);
+      const button = document.getElementById(buttonId);
+      
+      if (section.style.display === 'block') {
+        section.style.display = 'none';
+        button.innerHTML = button.innerHTML.replace('Hide', 'Show');
+      } else {
+        section.style.display = 'block';
+        button.innerHTML = button.innerHTML.replace('Show', 'Hide');
+      }
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      initCanvas();
+      generateData(50);
+      draw();
+
+      // Event listeners
+      document.getElementById('margin-slider').addEventListener('input', (e) => {
+        marginWidth = parseFloat(e.target.value);
+        document.getElementById('margin-value').textContent = marginWidth.toFixed(1);
+        draw();
+      });
+
+      document.getElementById('noise-slider').addEventListener('input', (e) => {
+        noise = parseFloat(e.target.value);
+        document.getElementById('noise-value').textContent = noise.toFixed(2);
+        generateData(parseInt(document.getElementById('points-slider').value));
+        draw();
+      });
+
+      document.getElementById('points-slider').addEventListener('input', (e) => {
+        const numPoints = parseInt(e.target.value);
+        document.getElementById('points-value').textContent = numPoints;
+        generateData(numPoints);
+        draw();
+      });
+
+      document.getElementById('generate-data-btn').addEventListener('click', () => {
+        const numPoints = parseInt(document.getElementById('points-slider').value);
+        generateData(numPoints);
+        draw();
+      });
+
+      document.getElementById('optimize-btn').addEventListener('click', () => {
+        // Simple optimization - adjust margin to fit data
+        const maxMargin = Math.min(...data.map(point => Math.abs(point.y - canvas.height / 2))) / 50;
+        marginWidth = Math.max(0.5, maxMargin);
+        document.getElementById('margin-slider').value = marginWidth;
+        document.getElementById('margin-value').textContent = marginWidth.toFixed(1);
+        draw();
+      });
+
+      document.getElementById('show-margin-btn').addEventListener('click', () => {
+        showMargin = !showMargin;
+        const btn = document.getElementById('show-margin-btn');
+        btn.innerHTML = showMargin ? '<i class="fas fa-eye"></i> Hide Margin' : '<i class="fas fa-eye"></i> Show Margin';
+        draw();
+      });
+
+      document.getElementById('show-support-btn').addEventListener('click', () => {
+        showSupportVectors = !showSupportVectors;
+        const btn = document.getElementById('show-support-btn');
+        btn.innerHTML = showSupportVectors ? '<i class="fas fa-star"></i> Hide Support Vectors' : '<i class="fas fa-star"></i> Show Support Vectors';
+        draw();
+      });
+
+      // Toggle learn more section
+      document.getElementById('toggle-learn-more').addEventListener('click', () => {
+        toggleSection('learn-more-section', 'toggle-learn-more');
+      });
+
+      // Toggle color guide section
+      document.getElementById('toggle-color-guide').addEventListener('click', () => {
+        toggleSection('color-guide-section', 'toggle-color-guide');
+      });
+
+      // Panel buttons
+      document.getElementById('learn-more-btn').addEventListener('click', () => {
+        document.getElementById('learn-more-section').style.display = 'block';
+        document.getElementById('toggle-learn-more').innerHTML = '<i class="fas fa-book"></i> Hide About Margins';
+        window.scrollTo({
+          top: document.getElementById('learn-more-section').offsetTop - 20,
+          behavior: 'smooth'
+        });
+      });
+
+      document.getElementById('how-it-works-btn').addEventListener('click', () => {
+        document.getElementById('color-guide-section').style.display = 'block';
+        document.getElementById('toggle-color-guide').innerHTML = '<i class="fas fa-palette"></i> Hide Color Guide';
+        window.scrollTo({
+          top: document.getElementById('color-guide-section').offsetTop - 20,
+          behavior: 'smooth'
+        });
+      });
+
+      // Handle window resize
+      window.addEventListener('resize', () => {
+        initCanvas();
+        draw();
+      });
+    });
+  </script>
+</body>
+</html>

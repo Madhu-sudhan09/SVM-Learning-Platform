@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advanced SVM Learning Platform</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
+  <style>
+    :root {
+      --color-primary: #8E2DE2;
+      --color-primary-light: #4A00E0;
+      --color-secondary: #00B4DB;
+      --color-accent: #F37335;
+      --color-accent2: #FDC830;
+      --color-accent3: #11998e;
+      --color-accent4: #38ef7d;
+      --color-accent5: #ED213A;
+      --background-dark: #0f0c29;
+      --background-light: #1a1a3a;
+      --text-light: #f8f9fa;
+      --text-lighter: #d1d1ff;
+      --card-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+      --card-shadow-hover: 0 25px 50px rgba(142, 45, 226, 0.6);
+      --transition-base: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, var(--background-dark) 0%, #24243e 100%);
+      color: var(--text-light);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+      position: relative;
+      cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%238E2DE2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4" fill="%23F37335"/></svg>'), auto;
+    }
+
+    /* AI Cursor Prompt */
+    .cursor-prompt {
+      position: fixed;
+      background: rgba(26, 26, 58, 0.9);
+      border-radius: 12px;
+      padding: 1rem 1.5rem;
+      font-size: 0.9rem;
+      max-width: 250px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      z-index: 1000;
+      pointer-events: none;
+      transform: translate(20px, 20px);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--color-primary);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .cursor-prompt::after {
+      content: '';
+      position: absolute;
+      top: -10px;
+      left: 15px;
+      width: 0;
+      height: 0;
+      border-left: 10px solid transparent;
+      border-right: 10px solid transparent;
+      border-bottom: 10px solid rgba(26, 26, 58, 0.9);
+    }
+
+    /* Hyperplane Background Animation */
+    .hyperplane-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -5;
+      background: 
+        linear-gradient(135deg, rgba(142, 45, 226, 0.05) 0%, transparent 50%),
+        linear-gradient(-135deg, rgba(0, 180, 219, 0.05) 0%, transparent 50%);
+      background-size: 200% 200%;
+      animation: hyperplaneMove 20s linear infinite;
+    }
+
+    @keyframes hyperplaneMove {
+      0% { background-position: 0% 0%; }
+      50% { background-position: 100% 100%; }
+      100% { background-position: 0% 0%; }
+    }
+
+    /* Support Vectors Particles */
+    .support-vectors {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -4;
+      pointer-events: none;
+    }
+
+    .support-vector {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--color-accent);
+      opacity: 0.8;
+      animation: vectorFloat 15s infinite ease-in-out;
+      filter: drop-shadow(0 0 10px currentColor);
+      border: 2px solid white;
+    }
+
+    @keyframes vectorFloat {
+      0% { transform: translate(0, 0) scale(1); opacity: 0.8; }
+      50% { transform: translate(100px, -50px) scale(1.5); opacity: 1; }
+      100% { transform: translate(200px, 0) scale(1); opacity: 0.8; }
+    }
+
+    /* 3D Visualization Container */
+    .visualization-3d {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -3;
+      opacity: 0.3;
+    }
+
+    /* Header Styles */
+    header {
+      background: linear-gradient(135deg, rgba(15, 12, 41, 0.95) 0%, rgba(26, 26, 58, 0.95) 100%);
+      color: white;
+      text-align: center;
+      padding: 8rem 2rem 10rem;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(142, 45, 226, 0.5);
+      backdrop-filter: blur(15px);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(circle at 20% 30%, rgba(142, 45, 226, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(0, 180, 219, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 40% 80%, rgba(243, 115, 53, 0.3) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 3.5rem;
+      font-family: 'Montserrat', sans-serif;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, 
+        var(--color-primary), 
+        var(--color-secondary),
+        var(--color-accent),
+        var(--color-accent2),
+        var(--color-accent5));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: textGlow 3s ease-in-out infinite alternate;
+      line-height: 1.2;
+    }
+
+    header p {
+      max-width: 800px;
+      margin: 2rem auto 0;
+      font-size: 1.3rem;
+      color: var(--text-lighter);
+    }
+
+    @keyframes textGlow {
+      0% { text-shadow: 0 0 10px rgba(142, 45, 226, 0.7); }
+      50% { text-shadow: 0 0 20px rgba(0, 180, 219, 0.7), 0 0 30px rgba(243, 115, 53, 0.5); }
+      100% { text-shadow: 0 0 15px rgba(253, 200, 48, 0.7), 0 0 25px rgba(237, 33, 58, 0.5); }
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1600px;
+      margin: 6rem auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 4rem;
+      padding: 0 3rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Enhanced Card Styles */
+    .card {
+      background: rgba(26, 26, 58, 0.7);
+      backdrop-filter: blur(20px);
+      border-radius: 28px;
+      box-shadow: var(--card-shadow);
+      padding: 3rem;
+      text-align: center;
+      transition: var(--transition-base);
+      cursor: pointer;
+      border: 1px solid rgba(142, 45, 226, 0.4);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      perspective: 1000px;
+      z-index: 1;
+      opacity: 0;
+      transform: translateY(50px);
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .card-preview {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      opacity: 0.1;
+      transition: opacity 0.5s ease;
+      z-index: -1;
+    }
+
+    .card:hover .card-preview {
+      opacity: 0.3;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        45deg,
+        transparent 0%,
+        rgba(142, 45, 226, 0.15) 30%,
+        rgba(0, 180, 219, 0.15) 50%,
+        rgba(243, 115, 53, 0.15) 70%,
+        transparent 100%
+      );
+      transform: rotate(45deg);
+      transition: all 0.8s ease;
+      opacity: 0;
+      z-index: -1;
+    }
+
+    .card:hover {
+      transform: translateY(-20px) scale(1.05) rotateY(5deg) rotateX(5deg);
+      box-shadow: var(--card-shadow-hover),
+                  0 0 50px rgba(142, 45, 226, 0.4),
+                  0 0 80px rgba(0, 180, 219, 0.3);
+      border-color: var(--color-primary-light);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+      animation: shine 2s ease forwards;
+    }
+
+    @keyframes shine {
+      0% { left: -50%; top: -50%; }
+      100% { left: 150%; top: 150%; }
+    }
+
+    /* Card Icon Styles */
+    .card i {
+      font-size: 5rem;
+      margin-bottom: 2.5rem;
+      background: linear-gradient(90deg, 
+        var(--color-primary), 
+        var(--color-secondary),
+        var(--color-accent),
+        var(--color-accent2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      transition: all 0.5s ease;
+      filter: drop-shadow(0 0 15px rgba(142, 45, 226, 0.7));
+    }
+
+    .card:hover i {
+      transform: scale(1.3) rotate(15deg);
+      filter: drop-shadow(0 0 25px rgba(0, 180, 219, 0.8));
+    }
+
+    /* Card Title Styles */
+    .card h2 {
+      margin: 0 0 2.5rem 0;
+      font-size: 2.2rem;
+      color: white;
+      font-weight: 700;
+      position: relative;
+      display: inline-block;
+    }
+
+    .card h2::after {
+      content: '';
+      position: absolute;
+      bottom: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 6px;
+      background: linear-gradient(90deg, 
+        var(--color-primary), 
+        var(--color-secondary),
+        var(--color-accent));
+      border-radius: 6px;
+      transition: all 0.6s ease;
+    }
+
+    .card:hover h2 {
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+    }
+
+    .card:hover h2::after {
+      width: 150px;
+      height: 8px;
+      background: linear-gradient(90deg, 
+        var(--color-accent2), 
+        var(--color-accent5),
+        var(--color-accent4));
+    }
+
+    /* Card Content */
+    .card p {
+      margin: 0 0 3rem 0;
+      color: var(--text-lighter);
+      font-size: 1.3rem;
+      flex-grow: 1;
+      line-height: 1.8;
+    }
+
+    .card:hover p {
+      color: white;
+      text-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+    }
+
+    /* Card Footer with Badges */
+    .card-footer {
+      margin-top: auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: linear-gradient(135deg, 
+        rgba(142, 45, 226, 0.4) 0%, 
+        rgba(0, 180, 219, 0.4) 50%,
+        rgba(243, 115, 53, 0.4) 100%);
+      color: var(--text-light);
+      font-weight: 700;
+      padding: 1rem 1.8rem;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      border: 1px solid rgba(142, 45, 226, 0.5);
+      transition: all 0.5s ease;
+      backdrop-filter: blur(5px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .card:hover .badge {
+      background: linear-gradient(135deg, 
+        rgba(142, 45, 226, 0.8) 0%, 
+        rgba(0, 180, 219, 0.8) 50%,
+        rgba(243, 115, 53, 0.8) 100%);
+      transform: translateY(-10px);
+      box-shadow: 0 15px 30px rgba(142, 45, 226, 0.6);
+    }
+
+    /* CTA Button */
+    .cta-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.5rem;
+      background: linear-gradient(135deg, 
+        var(--color-primary) 0%, 
+        var(--color-secondary) 50%,
+        var(--color-accent) 100%);
+      color: white;
+      padding: 1.8rem 4rem;
+      border-radius: 50px;
+      font-weight: 700;
+      text-decoration: none;
+      margin: 4rem auto;
+      transition: all 0.6s ease;
+      box-shadow: 0 20px 40px rgba(142, 45, 226, 0.8),
+                  0 10px 20px rgba(243, 115, 53, 0.6);
+      position: relative;
+      overflow: hidden;
+      border: none;
+      cursor: pointer;
+      font-size: 1.4rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      z-index: 1;
+    }
+
+    .cta-button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, 
+        transparent, 
+        rgba(255, 255, 255, 0.3), 
+        transparent);
+      transition: 0.8s;
+      z-index: -1;
+    }
+
+    .cta-button:hover {
+      transform: translateY(-10px) scale(1.1);
+      box-shadow: 0 25px 50px rgba(243, 115, 53, 0.9),
+                  0 15px 30px rgba(253, 200, 48, 0.8);
+    }
+
+    .cta-button:hover::before {
+      left: 100%;
+    }
+
+    /* Progress Bar */
+    .progress-bar {
+      height: 8px;
+      background: linear-gradient(90deg, 
+        var(--color-primary), 
+        var(--color-secondary),
+        var(--color-accent),
+        var(--color-accent2),
+        var(--color-accent5));
+      width: 0;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 100;
+      transition: width 0.3s ease;
+      box-shadow: 0 0 15px rgba(142, 45, 226, 0.9);
+      animation: progressFlow 5s linear infinite;
+      background-size: 200% 100%;
+    }
+
+    @keyframes progressFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    /* SVM Clusters */
+    .svm-cluster {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      opacity: 0.6;
+      animation: clusterPulse 15s infinite ease-in-out;
+      z-index: -1;
+    }
+
+    .cluster-1 {
+      width: 400px;
+      height: 400px;
+      background: var(--color-primary);
+      top: 10%;
+      left: 5%;
+      animation-delay: 0s;
+    }
+
+    .cluster-2 {
+      width: 500px;
+      height: 500px;
+      background: var(--color-accent2);
+      bottom: 5%;
+      right: 5%;
+      animation-delay: 3s;
+    }
+
+    .cluster-3 {
+      width: 300px;
+      height: 300px;
+      background: var(--color-accent5);
+      top: 50%;
+      left: 20%;
+      animation-delay: 6s;
+    }
+
+    @keyframes clusterPulse {
+      0%, 100% { transform: scale(1); opacity: 0.6; }
+      50% { transform: scale(1.2); opacity: 0.8; }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1400px) {
+      header h1 {
+        font-size: 4.2rem;
+      }
+      
+      .container {
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+        gap: 3.5rem;
+      }
+    }
+
+    @media (max-width: 1200px) {
+      header h1 {
+        font-size: 3.8rem;
+      }
+      
+      .container {
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 3rem;
+      }
+    }
+
+    @media (max-width: 992px) {
+      header {
+        padding: 6rem 1rem;
+      }
+      
+      header h1 {
+        font-size: 3.5rem;
+      }
+      
+      .container {
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2.5rem;
+        padding: 0 2rem;
+      }
+      
+      .card {
+        padding: 2.5rem;
+      }
+      
+      .card i {
+        font-size: 4.5rem;
+      }
+      
+      .card h2 {
+        font-size: 2rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      header {
+        padding: 5rem 1rem;
+      }
+      
+      header h1 {
+        font-size: 3rem;
+      }
+      
+      .container {
+        grid-template-columns: 1fr;
+        margin: 5rem 2rem;
+        gap: 3rem;
+      }
+      
+      .cta-button {
+        padding: 1.5rem 3.5rem;
+        font-size: 1.3rem;
+      }
+    }
+
+    @media (max-width: 576px) {
+      header {
+        padding: 4rem 1rem;
+      }
+      
+      header h1 {
+        font-size: 2.5rem;
+      }
+      
+      .container {
+        margin: 4rem 1.5rem;
+        gap: 2.5rem;
+      }
+      
+      .card {
+        padding: 2rem;
+      }
+      
+      .card i {
+        font-size: 4rem;
+      }
+      
+      .card h2 {
+        font-size: 1.8rem;
+      }
+      
+      .card p {
+        font-size: 1.2rem;
+      }
+      
+      .cta-button {
+        padding: 1.3rem 3rem;
+        font-size: 1.2rem;
+      }
+    }
+
+    /* Animation Classes */
+    .animate {
+      animation: fadeInUp 1s ease forwards;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* SVM Specific Animations */
+    .svm-point {
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      animation: pointAppear 1.5s ease-out forwards;
+      z-index: 10;
+      box-shadow: 0 0 15px currentColor;
+      border: 2px solid white;
+    }
+
+    @keyframes pointAppear {
+      0% { transform: scale(0); opacity: 0; }
+      50% { transform: scale(1.2); opacity: 0.9; }
+      100% { transform: scale(1); opacity: 0.8; }
+    }
+
+    .svm-hyperplane {
+      position: absolute;
+      height: 4px;
+      background: linear-gradient(to right, var(--color-primary), var(--color-accent2));
+      transform-origin: left center;
+      animation: hyperplaneDraw 2s ease-out forwards;
+      border-radius: 4px;
+      z-index: 9;
+      box-shadow: 0 0 10px var(--color-primary);
+    }
+
+    @keyframes hyperplaneDraw {
+      0% { transform: scaleX(0); opacity: 0; }
+      100% { transform: scaleX(1); opacity: 0.9; }
+    }
+
+    .svm-margin {
+      position: absolute;
+      height: 100%;
+      width: 100px;
+      background: linear-gradient(90deg, 
+        rgba(142, 45, 226, 0.1), 
+        rgba(0, 180, 219, 0.1),
+        rgba(142, 45, 226, 0.1));
+      animation: marginExpand 2s ease-out forwards;
+      z-index: 8;
+      border-radius: 10px;
+    }
+
+    @keyframes marginExpand {
+      0% { transform: scaleX(0); opacity: 0; }
+      100% { transform: scaleX(1); opacity: 0.5; }
+    }
+
+    .kernel-effect {
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, 
+        rgba(142, 45, 226, 0.2) 0%, 
+        rgba(0, 180, 219, 0.3) 50%,
+        transparent 70%);
+      border-radius: 50%;
+      animation: kernelPulse 3s ease infinite alternate;
+      z-index: 7;
+    }
+
+    @keyframes kernelPulse {
+      0% { transform: scale(0.8); opacity: 0.3; }
+      100% { transform: scale(1.2); opacity: 0.6; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Progress Bar -->
+  <div class="progress-bar" id="progressBar"></div>
+
+  <!-- AI Cursor Prompt -->
+  <div class="cursor-prompt" id="cursorPrompt"></div>
+
+  <!-- Background Elements -->
+  <div class="hyperplane-bg"></div>
+  <div class="support-vectors" id="supportVectors"></div>
+  <div class="visualization-3d" id="visualization3d"></div>
+
+  <!-- SVM Clusters -->
+  <div class="svm-cluster cluster-1"></div>
+  <div class="svm-cluster cluster-2"></div>
+  <div class="svm-cluster cluster-3"></div>
+
+  <header>
+    <h1>SVM Learning Platform</h1>
+    <p>Interactive visualizations of Support Vector Machines with 3D graphics, real-time data analysis, and AI guidance</p>
+    <a href="#start-learning" class="cta-button">
+      <i class="fas fa-project-diagram"></i> Start Exploring
+    </a>
+  </header>
+
+  <main class="container" id="start-learning">
+    <!-- FIXED: Cards are now proper anchor tags with href -->
+    <a class="card" href="hyperplane.html">
+      <div class="card-preview" style="background-image: url('https://via.placeholder.com/800x600/8E2DE2/FFFFFF?text=Hyperplane+Visualization')"></div>
+      <i class="fas fa-slash"></i>
+      <h2>Hyperplane Visualizer</h2>
+      <p>Explore optimal decision boundaries in 3D space with draggable support vectors and adjustable margin parameters.</p>
+      <div class="card-footer">
+        <span class="badge">Core Concept</span>
+        <span class="badge">Interactive</span>
+        <span class="badge">3D Visualization</span>
+      </div>
+    </a>
+    
+    <a class="card" href="kernels.html">
+      <div class="card-preview" style="background-image: url('https://via.placeholder.com/800x600/00B4DB/FFFFFF?text=Kernel+Transforms')"></div>
+      <i class="fas fa-atom"></i>
+      <h2>Kernel Explorer</h2>
+      <p>Experiment with kernel functions and see real-time transformations of non-linear data into higher dimensions.</p>
+      <div class="card-footer">
+        <span class="badge">Advanced</span>
+        <span class="badge">Transformation</span>
+        <span class="badge">Non-linear</span>
+      </div>
+    </a>
+    
+    <a class="card" href="margin.html">
+      <div class="card-preview" style="background-image: url('https://via.placeholder.com/800x600/FDC830/FFFFFF?text=Margin+Optimization')"></div>
+      <i class="fas fa-ruler-horizontal"></i>
+      <h2>Margin Optimization</h2>
+      <p>Visualize maximum margin classification with interactive examples and mathematical explanations.</p>
+      <div class="card-footer">
+        <span class="badge">Optimization</span>
+        <span class="badge">Mathematics</span>
+      </div>
+    </a>
+    
+    <a class="card" href="parameters.html">
+      <div class="card-preview" style="background-image: url('https://via.placeholder.com/800x600/F37335/FFFFFF?text=Parameter+Tuning')"></div>
+      <i class="fas fa-sliders-h"></i>
+      <h2>Parameter Tuner</h2>
+      <p>Adjust C parameter, kernel coefficients, and see real-time impact on model performance.</p>
+      <div class="card-footer">
+        <span class="badge">Hands-on</span>
+        <span class="badge">Tuning</span>
+      </div>
+    </a>
+    
+    <a class="card" href="multiclass.html">
+      <div class="card-preview" style="background-image: url('https://via.placeholder.com/800x600/ED213A/FFFFFF?text=Multi-class+SVM')"></div>
+      <i class="fas fa-vector-square"></i>
+      <h2>Multi-class Strategies</h2>
+      <p>Compare one-vs-one and one-vs-rest approaches with interactive classification examples.</p>
+      <div class="card-footer">
+        <span class="badge">Advanced</span>
+        <span class="badge">Multi-class</span>
+      </div>
+    </a>
+    
+    <a class="card" href="videos.html">
+      <div class="card-preview" style="background-image: url('https://via.placeholder.com/800x600/11998e/FFFFFF?text=Concept+Videos')"></div>
+      <i class="fas fa-video"></i>
+      <h2>Concept Video Library</h2>
+      <p>Access our curated collection of explanatory videos covering all aspects of SVM theory and implementation.</p>
+      <div class="card-footer">
+        <span class="badge">Multimedia</span>
+        <span class="badge">Learning</span>
+        <span class="badge">Tutorials</span>
+      </div>
+    </a>
+      
+    <a class="card" href="comparison.html">
+      <div class="card-preview" style="background-image: url('https://via.placeholder.com/800x600/4A00E0/FFFFFF?text=Algorithm+Comparison')"></div>
+      <i class="fas fa-project-diagram"></i>
+      <h2>Algorithm Comparison</h2>
+      <p>Benchmark SVM against other ML algorithms with interactive performance metrics.</p>
+      <div class="card-footer">
+        <span class="badge">Benchmarking</span>
+        <span class="badge">Analysis</span>
+      </div>
+    </a>
+    
+    <a class="card" href="math.html">
+      <div class="card-preview" style="background-image: url('https://via.placeholder.com/800x600/8E2DE2/FFFFFF?text=Math+Foundations')"></div>
+      <i class="fas fa-square-root-alt"></i>
+      <h2>Mathematical Foundations</h2>
+      <p>Interactive exploration of quadratic programming and Lagrange multipliers in SVM.</p>
+      <div class="card-footer">
+        <span class="badge">Mathematics</span>
+        <span class="badge">Theory</span>
+      </div>
+    </a>
+    
+    <a class="card" href="quiz.html">
+      <div class="card-preview" style="background-image: url('https://via.placeholder.com/800x600/00B4DB/FFFFFF?text=Interactive+Quiz')"></div>
+      <i class="fas fa-question-circle"></i>
+      <h2>Interactive Quiz</h2>
+      <p>Test your SVM knowledge with adaptive questions and visual feedback.</p>
+      <div class="card-footer">
+        <span class="badge">Assessment</span>
+        <span class="badge">Learning</span>
+      </div>
+    </a>
+  </main>
+
+  <script>
+    // Progress Bar
+    window.addEventListener('scroll', function() {
+      const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+      const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const scrollProgress = (scrollTop / scrollHeight) * 100;
+      document.getElementById('progressBar').style.width = scrollProgress + '%';
+    });
+
+    // AI Cursor Prompt
+    const cursorPrompt = document.getElementById('cursorPrompt');
+    const promptMessages = [
+      "Click on any module to explore SVM concepts",
+      "Hover over elements to see interactive visualizations",
+      "Explore 3D visualizations of SVM decision boundaries",
+      "Navigation is now working properly!"
+    ];
+    
+    let currentPrompt = 0;
+    
+    function showNextPrompt() {
+      cursorPrompt.textContent = promptMessages[currentPrompt];
+      cursorPrompt.style.opacity = '1';
+      
+      setTimeout(() => {
+        cursorPrompt.style.opacity = '0';
+        currentPrompt = (currentPrompt + 1) % promptMessages.length;
+      }, 3000);
+    }
+    
+    setInterval(showNextPrompt, 5000);
+    
+    document.addEventListener('mousemove', (e) => {
+      cursorPrompt.style.left = `${e.pageX + 15}px`;
+      cursorPrompt.style.top = `${e.pageY + 15}px`;
+    });
+
+    // Create support vectors for background
+    function createSupportVectors() {
+      const container = document.getElementById('supportVectors');
+      const colors = ['#8E2DE2', '#00B4DB', '#F37335', '#FDC830', '#ED213A', '#38ef7d'];
+      
+      for (let i = 0; i < 40; i++) {
+        const vector = document.createElement('div');
+        vector.className = 'support-vector';
+        
+        // Position vectors randomly
+        vector.style.left = `${Math.random() * 100}%`;
+        vector.style.top = `${Math.random() * 100}%`;
+        vector.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        vector.style.animationDelay = `${Math.random() * 15}s`;
+        vector.style.animationDuration = `${10 + Math.random() * 20}s`;
+        
+        container.appendChild(vector);
+      }
+    }
+
+    // Initialize 3D Visualization
+    function init3DVisualization() {
+      const container = document.getElementById('visualization3d');
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+      
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+      const renderer = new THREE.WebGLRenderer({ alpha: true });
+      renderer.setSize(width, height);
+      container.appendChild(renderer.domElement);
+      
+      // Create a simple 3D hyperplane
+      const geometry = new THREE.PlaneGeometry(5, 5);
+      const material = new THREE.MeshBasicMaterial({ 
+        color: 0x8E2DE2, 
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.3
+      });
+      const plane = new THREE.Mesh(geometry, material);
+      plane.rotation.x = Math.PI / 4;
+      scene.add(plane);
+      
+      // Add some support vectors
+      const pointGeometry = new THREE.SphereGeometry(0.1, 16, 16);
+      const pointMaterial1 = new THREE.MeshBasicMaterial({ color: 0xF37335 });
+      const pointMaterial2 = new THREE.MeshBasicMaterial({ color: 0x00B4DB });
+      
+      for (let i = 0; i < 10; i++) {
+        const point = new THREE.Mesh(
+          pointGeometry,
+          Math.random() > 0.5 ? pointMaterial1 : pointMaterial2
+        );
+        point.position.x = (Math.random() - 0.5) * 4;
+        point.position.y = (Math.random() - 0.5) * 4;
+        point.position.z = (Math.random() - 0.5) * 4;
+        scene.add(point);
+      }
+      
+      camera.position.z = 5;
+      
+      // Add orbit controls
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableZoom = false;
+      controls.enablePan = false;
+      
+      function animate() {
+        requestAnimationFrame(animate);
+        controls.update();
+        renderer.render(scene, camera);
+      }
+      
+      animate();
+      
+      // Handle window resize
+      window.addEventListener('resize', () => {
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+        renderer.setSize(width, height);
+      });
+    }
+
+    // Create SVM point effect
+    function createSVMPoint(x, y, color) {
+      const point = document.createElement('div');
+      point.className = 'svm-point';
+      
+      point.style.left = `${x}px`;
+      point.style.top = `${y}px`;
+      point.style.backgroundColor = color || `hsl(${Math.random() * 60 + 240}, 80%, 60%)`;
+      point.style.animationDelay = `${Math.random() * 0.5}s`;
+      
+      document.body.appendChild(point);
+      
+      // Remove point after animation
+      setTimeout(() => {
+        point.remove();
+      }, 1500);
+    }
+
+    // Create hyperplane effect
+    function createHyperplane(x1, y1, x2, y2) {
+      const hyperplane = document.createElement('div');
+      hyperplane.className = 'svm-hyperplane';
+      
+      const length = Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+      const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+      
+      hyperplane.style.width = `${length}px`;
+      hyperplane.style.left = `${x1}px`;
+      hyperplane.style.top = `${y1}px`;
+      hyperplane.style.transform = `rotate(${angle}deg)`;
+      
+      document.body.appendChild(hyperplane);
+      
+      // Remove hyperplane after animation
+      setTimeout(() => {
+        hyperplane.remove();
+      }, 2000);
+    }
+
+    // Create margin effect
+    function createMarginEffect(x, y) {
+      const margin = document.createElement('div');
+      margin.className = 'svm-margin';
+      
+      margin.style.left = `${x - 50}px`;
+      margin.style.top = `${y - 50}px`;
+      margin.style.width = '100px';
+      margin.style.height = '100px';
+      
+      document.body.appendChild(margin);
+      
+      // Remove margin after animation
+      setTimeout(() => {
+        margin.remove();
+      }, 2000);
+    }
+
+    // Create kernel effect
+    function createKernelEffect(x, y) {
+      const kernel = document.createElement('div');
+      kernel.className = 'kernel-effect';
+      
+      kernel.style.left = `${x - 100}px`;
+      kernel.style.top = `${y - 100}px`;
+      
+      document.body.appendChild(kernel);
+      
+      // Remove kernel after animation
+      setTimeout(() => {
+        kernel.remove();
+      }, 3000);
+    }
+
+    // Initialize elements on load
+    window.addEventListener('load', () => {
+      createSupportVectors();
+      init3DVisualization();
+      
+      // Animate cards on load
+      document.querySelectorAll('.card').forEach((card, index) => {
+        setTimeout(() => {
+          card.classList.add('animate');
+        }, index * 150);
+      });
+      
+      // Show first prompt after a delay
+      setTimeout(showNextPrompt, 2000);
+    });
+    
+    // Add SVM effects to cards on hover
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('mouseenter', function(e) {
+        const rect = this.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        
+        // Create different effects randomly
+        const effectType = Math.random();
+        
+        if (effectType < 0.3) {
+          // Create SVM points (support vectors)
+          for (let i = 0; i < 5; i++) {
+            setTimeout(() => {
+              createSVMPoint(
+                x + (Math.random() - 0.5) * 100,
+                y + (Math.random() - 0.5) * 100,
+                `hsl(${Math.random() * 60 + 240}, 80%, 60%)`
+              );
+            }, i * 100);
+          }
+        } else if (effectType < 0.6) {
+          // Create hyperplanes
+          for (let i = 0; i < 2; i++) {
+            setTimeout(() => {
+              createHyperplane(
+                x, y,
+                x + (Math.random() - 0.5) * 200,
+                y + (Math.random() - 0.5) * 200
+              );
+            }, i * 150);
+          }
+        } else if (effectType < 0.8) {
+          // Create margin effects
+          createMarginEffect(x, y);
+        } else {
+          // Create kernel effects
+          createKernelEffect(x, y);
+        }
+      });
+    });
+
+    // Intersection Observer for animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('animate');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.card').forEach(card => {
+      observer.observe(card);
+    });
+  </script>
+</body>
+</html>

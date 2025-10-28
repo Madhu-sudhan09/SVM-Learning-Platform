@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hyperplane Visualizer | SVM Learning Platform</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/DragControls.min.js"></script>
+  <style>
+    :root {
+      --color-primary: #8E2DE2;
+      --color-primary-light: #4A00E0;
+      --color-secondary: #00B4DB;
+      --color-accent: #F37335;
+      --color-accent2: #FDC830;
+      --color-accent3: #11998e;
+      --color-accent4: #38ef7d;
+      --color-accent5: #ED213A;
+      --background-dark: #0f0c29;
+      --background-light: #1a1a3a;
+      --text-light: #f8f9fa;
+      --text-lighter: #d1d1ff;
+      --card-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+      --card-shadow-hover: 0 25px 50px rgba(142, 45, 226, 0.6);
+      --transition-base: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, var(--background-dark) 0%, #24243e 100%);
+      color: var(--text-light);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, rgba(15, 12, 41, 0.95) 0%, rgba(26, 26, 58, 0.95) 100%);
+      padding: 2rem;
+      text-align: center;
+      border-bottom: 1px solid rgba(142, 45, 226, 0.5);
+      backdrop-filter: blur(15px);
+    }
+
+    .back-button {
+      position: absolute;
+      top: 2rem;
+      left: 2rem;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: white;
+      padding: 1rem 2rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: var(--transition-base);
+      box-shadow: 0 10px 20px rgba(142, 45, 226, 0.5);
+    }
+
+    .back-button:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(142, 45, 226, 0.7);
+    }
+
+    .header h1 {
+      font-size: 3rem;
+      font-family: 'Montserrat', sans-serif;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-secondary), var(--color-accent));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1rem;
+    }
+
+    .header p {
+      font-size: 1.2rem;
+      color: var(--text-lighter);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Main Container */
+    .main-container {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 2rem;
+      padding: 2rem;
+      max-width: 1600px;
+      margin: 0 auto;
+      min-height: calc(100vh - 200px);
+    }
+
+    /* 3D Visualization */
+    .visualization-container {
+      background: rgba(26, 26, 58, 0.7);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid rgba(142, 45, 226, 0.4);
+      box-shadow: var(--card-shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #hyperplane-canvas {
+      width: 100%;
+      height: 600px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, rgba(15, 12, 41, 0.8) 0%, rgba(26, 26, 58, 0.8) 100%);
+    }
+
+    /* Controls Panel */
+    .controls-panel {
+      background: rgba(26, 26, 58, 0.7);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid rgba(142, 45, 226, 0.4);
+      box-shadow: var(--card-shadow);
+      height: fit-content;
+    }
+
+    .control-group {
+      margin-bottom: 2rem;
+    }
+
+    .control-group h3 {
+      color: var(--color-primary);
+      margin-bottom: 1rem;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .slider-container {
+      margin-bottom: 1rem;
+    }
+
+    .slider-container label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: var(--text-lighter);
+      font-weight: 500;
+    }
+
+    .slider {
+      width: 100%;
+      height: 8px;
+      border-radius: 5px;
+      background: rgba(142, 45, 226, 0.3);
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(142, 45, 226, 0.5);
+    }
+
+    .slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 0 10px rgba(142, 45, 226, 0.5);
+    }
+
+    .value-display {
+      background: rgba(142, 45, 226, 0.2);
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 600;
+      color: var(--color-primary);
+      border: 1px solid rgba(142, 45, 226, 0.3);
+    }
+
+    .button-group {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .control-btn {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: white;
+      border: none;
+      padding: 0.8rem 1.5rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition-base);
+      flex: 1;
+      min-width: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .control-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(142, 45, 226, 0.5);
+    }
+
+    .control-btn.secondary {
+      background: linear-gradient(135deg, var(--color-accent), var(--color-accent2));
+    }
+
+    /* Info Panel */
+    .info-panel {
+      background: rgba(26, 26, 58, 0.7);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid rgba(142, 45, 226, 0.4);
+      box-shadow: var(--card-shadow);
+      margin-top: 2rem;
+    }
+
+    .info-panel h3 {
+      color: var(--color-primary);
+      margin-bottom: 1rem;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .info-panel p {
+      color: var(--text-lighter);
+      line-height: 1.8;
+      margin-bottom: 1rem;
+    }
+
+    .metric {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.8rem;
+      background: rgba(142, 45, 226, 0.1);
+      border-radius: 10px;
+      margin-bottom: 0.5rem;
+      border: 1px solid rgba(142, 45, 226, 0.2);
+    }
+
+    .metric-label {
+      font-weight: 500;
+      color: var(--text-lighter);
+    }
+
+    .metric-value {
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      overflow-y: auto;
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-content {
+      background: linear-gradient(135deg, var(--background-dark), var(--background-light));
+      margin: 5% auto;
+      padding: 2rem;
+      border-radius: 20px;
+      width: 80%;
+      max-width: 800px;
+      box-shadow: 0 0 50px rgba(142, 45, 226, 0.5);
+      border: 1px solid var(--color-primary);
+      position: relative;
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      font-size: 1.5rem;
+      color: var(--text-lighter);
+      cursor: pointer;
+      transition: var(--transition-base);
+    }
+
+    .close-modal:hover {
+      color: var(--color-accent);
+      transform: rotate(90deg);
+    }
+
+    .modal h2 {
+      color: var(--color-primary);
+      margin-bottom: 1.5rem;
+      font-size: 2rem;
+      border-bottom: 2px solid var(--color-primary);
+      padding-bottom: 0.5rem;
+    }
+
+    .modal-section {
+      margin-bottom: 2rem;
+    }
+
+    .modal-section h3 {
+      color: var(--color-secondary);
+      margin-bottom: 1rem;
+      font-size: 1.5rem;
+    }
+
+    .formula {
+      background: rgba(142, 45, 226, 0.2);
+      padding: 1.5rem;
+      border-radius: 10px;
+      font-family: 'Courier New', monospace;
+      font-size: 1.2rem;
+      margin: 1rem 0;
+      border-left: 4px solid var(--color-accent);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .formula::before {
+      content: 'FORMULA';
+      position: absolute;
+      top: 0;
+      right: 0;
+      background: var(--color-accent);
+      color: white;
+      font-size: 0.7rem;
+      padding: 0.2rem 0.5rem;
+      border-bottom-left-radius: 5px;
+    }
+
+    .color-guide {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    .color-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(142, 45, 226, 0.1);
+      padding: 0.5rem 1rem;
+      border-radius: 50px;
+      border: 1px solid rgba(142, 45, 226, 0.3);
+    }
+
+    .color-swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid white;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1200px) {
+      .main-container {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+      
+      .controls-panel {
+        order: -1;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 2.5rem;
+      }
+      
+      .main-container {
+        padding: 1rem;
+      }
+      
+      #hyperplane-canvas {
+        height: 400px;
+      }
+      
+      .back-button {
+        position: relative;
+        top: auto;
+        left: auto;
+        margin-bottom: 1rem;
+        display: inline-block;
+      }
+      
+      .modal-content {
+        width: 95%;
+        padding: 1rem;
+      }
+    }
+
+    /* Loading Animation */
+    .loading {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: var(--color-primary);
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .loading::after {
+      content: '';
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--color-primary);
+      border-radius: 50%;
+      border-top-color: transparent;
+      animation: spin 1s linear infinite;
+      margin-left: 10px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <a href="index.html" class="back-button">
+      <i class="fas fa-arrow-left"></i> Back to Platform
+    </a>
+    <h1>Hyperplane Visualizer</h1>
+    <p>Explore optimal decision boundaries in 3D space with draggable support vectors and adjustable margin parameters</p>
+  </div>
+
+  <div class="main-container">
+    <div class="visualization-container">
+      <div id="hyperplane-canvas">
+        <div class="loading">Initializing 3D Visualization...</div>
+      </div>
+    </div>
+
+    <div class="controls-panel">
+      <div class="control-group">
+        <h3><i class="fas fa-sliders-h"></i> Hyperplane Controls</h3>
+        
+        <div class="slider-container">
+          <label for="margin-slider">Margin Width</label>
+          <input type="range" id="margin-slider" class="slider" min="0.1" max="2" step="0.1" value="1">
+          <div class="value-display" id="margin-value">1.0</div>
+        </div>
+
+        <div class="slider-container">
+          <label for="rotation-slider">Rotation Angle</label>
+          <input type="range" id="rotation-slider" class="slider" min="0" max="360" step="5" value="0">
+          <div class="value-display" id="rotation-value">0°</div>
+        </div>
+
+        <div class="slider-container">
+          <label for="tilt-slider">Tilt Angle</label>
+          <input type="range" id="tilt-slider" class="slider" min="-45" max="45" step="5" value="0">
+          <div class="value-display" id="tilt-value">0°</div>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <h3><i class="fas fa-mouse-pointer"></i> Point Controls</h3>
+        
+        <div class="slider-container">
+          <label for="points-slider">Number of Points</label>
+          <input type="range" id="points-slider" class="slider" min="5" max="50" step="5" value="20">
+          <div class="value-display" id="points-value">20</div>
+        </div>
+
+        <div class="button-group">
+          <button class="control-btn" id="add-points-btn">
+            <i class="fas fa-plus"></i> Add Points
+          </button>
+          <button class="control-btn secondary" id="clear-points-btn">
+            <i class="fas fa-trash"></i> Clear
+          </button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <h3><i class="fas fa-eye"></i> View Controls</h3>
+        
+        <div class="button-group">
+          <button class="control-btn" id="reset-view-btn">
+            <i class="fas fa-home"></i> Reset View
+          </button>
+          <button class="control-btn secondary" id="toggle-wireframe-btn">
+            <i class="fas fa-cube"></i> Wireframe
+          </button>
+        </div>
+      </div>
+
+      <div class="info-panel">
+        <h3><i class="fas fa-info-circle"></i> Hyperplane Info</h3>
+        <p>A hyperplane is a decision boundary that separates data points into different classes. In SVM, we find the optimal hyperplane that maximizes the margin between classes.</p>
+        
+        <div class="metric">
+          <span class="metric-label">Margin Width:</span>
+          <span class="metric-value" id="info-margin">1.0</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Support Vectors:</span>
+          <span class="metric-value" id="info-support-vectors">0</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Classification Accuracy:</span>
+          <span class="metric-value" id="info-accuracy">0%</span>
+        </div>
+      </div>
+
+      <div class="button-group" style="margin-top: 2rem;">
+        <button class="control-btn secondary" id="instructions-btn">
+          <i class="fas fa-book"></i> Instructions
+        </button>
+        <button class="control-btn secondary" id="algorithm-btn">
+          <i class="fas fa-square-root-alt"></i> SVM Math
+        </button>
+        <button class="control-btn secondary" id="colors-btn">
+          <i class="fas fa-palette"></i> Color Guide
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Instructions Modal -->
+  <div id="instructions-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" id="close-instructions">&times;</span>
+      <h2><i class="fas fa-book"></i> Hyperplane Visualizer Instructions</h2>
+      
+      <div class="modal-section">
+        <h3>How to Use This Tool</h3>
+        <p>This interactive visualization helps you understand how Support Vector Machines (SVM) find the optimal decision boundary (hyperplane) between classes of data.</p>
+        
+        <h4>Basic Controls:</h4>
+        <ul style="margin-left: 1.5rem; line-height: 1.8;">
+          <li><strong>Rotate View:</strong> Click and drag in the 3D space</li>
+          <li><strong>Zoom:</strong> Use mouse wheel or pinch gesture</li>
+          <li><strong>Pan:</strong> Right-click and drag or use middle mouse button</li>
+          <li><strong>Reset View:</strong> Click the "Reset View" button</li>
+        </ul>
+        
+        <h4>Hyperplane Adjustments:</h4>
+        <ul style="margin-left: 1.5rem; line-height: 1.8;">
+          <li><strong>Margin Width:</strong> Adjust the distance between the hyperplane and support vectors</li>
+          <li><strong>Rotation Angle:</strong> Rotate the hyperplane around the vertical axis</li>
+          <li><strong>Tilt Angle:</strong> Change the angle of the hyperplane relative to the horizontal plane</li>
+        </ul>
+        
+        <h4>Data Points:</h4>
+        <ul style="margin-left: 1.5rem; line-height: 1.8;">
+          <li><strong>Add Points:</strong> Click the "Add Points" button to generate more data</li>
+          <li><strong>Clear Points:</strong> Remove all points with the "Clear" button</li>
+          <li><strong>Number of Points:</strong> Use the slider to set the initial number of points</li>
+        </ul>
+      </div>
+      
+      <div class="modal-section">
+        <h3>Understanding the Visualization</h3>
+        <p>The visualization shows:</p>
+        <ul style="margin-left: 1.5rem; line-height: 1.8;">
+          <li><strong>Hyperplane:</strong> The central decision boundary (purple plane)</li>
+          <li><strong>Margin Planes:</strong> The boundaries on either side of the hyperplane (blue and orange)</li>
+          <li><strong>Data Points:</strong> Class 1 (orange) and Class -1 (blue) points</li>
+          <li><strong>Support Vectors:</strong> Points that touch or are within the margin (yellow)</li>
+        </ul>
+        
+        <p>Try adjusting the margin width and observe how the support vectors change. The optimal hyperplane maximizes the margin while correctly classifying as many points as possible.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Algorithm Modal -->
+  <div id="algorithm-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" id="close-algorithm">&times;</span>
+      <h2><i class="fas fa-square-root-alt"></i> SVM Mathematical Foundations</h2>
+      
+      <div class="modal-section">
+        <h3>Why Use SVM for Classification?</h3>
+        <p>Support Vector Machines are particularly useful when:</p>
+        <ul style="margin-left: 1.5rem; line-height: 1.8;">
+          <li>You have a clear margin of separation between classes</li>
+          <li>The data has high dimensionality (many features)</li>
+          <li>You need a robust model that works well with limited data</li>
+          <li>You want to maximize the generalization ability of your classifier</li>
+        </ul>
+        
+        <p>SVM finds the optimal separating hyperplane by maximizing the margin between classes, which helps prevent overfitting and improves performance on unseen data.</p>
+      </div>
+      
+      <div class="modal-section">
+        <h3>Key Mathematical Concepts</h3>
+        
+        <h4>1. Hyperplane Equation</h4>
+        <p>In n-dimensional space, a hyperplane can be defined as:</p>
+        <div class="formula">
+          w · x + b = 0
+        </div>
+        <p>Where:</p>
+        <ul style="margin-left: 1.5rem; line-height: 1.8;">
+          <li><strong>w</strong> is the normal vector to the hyperplane</li>
+          <li><strong>x</strong> is the input feature vector</li>
+          <li><strong>b</strong> is the bias term</li>
+        </ul>
+        
+        <h4>2. Margin Calculation</h4>
+        <p>The margin is the distance between the hyperplane and the closest data points (support vectors):</p>
+        <div class="formula">
+          Margin = 2 / ||w||
+        </div>
+        <p>Where ||w|| is the norm (length) of the weight vector.</p>
+        
+        <h4>3. Optimization Problem</h4>
+        <p>SVM aims to solve the following constrained optimization problem:</p>
+        <div class="formula">
+          Minimize: ½||w||²<br>
+          Subject to: yᵢ(w · xᵢ + b) ≥ 1 for all i
+        </div>
+        <p>Where yᵢ is the class label (-1 or 1) for each data point xᵢ.</p>
+        
+        <h4>4. Lagrange Multipliers</h4>
+        <p>The problem is typically solved using Lagrange multipliers (α):</p>
+        <div class="formula">
+          L(w, b, α) = ½||w||² - ∑αᵢ[yᵢ(w · xᵢ + b) - 1]
+        </div>
+        <p>The solution involves finding the α values that maximize L while satisfying the constraints.</p>
+      </div>
+      
+      <div class="modal-section">
+        <h3>Visual Interpretation</h3>
+        <p>In this visualization:</p>
+        <ul style="margin-left: 1.5rem; line-height: 1.8;">
+          <li>The <strong>purple plane</strong> represents the optimal hyperplane (w · x + b = 0)</li>
+          <li>The <strong>blue and orange planes</strong> represent the margin boundaries (w · x + b = ±1)</li>
+          <li>The <strong>yellow points</strong> are the support vectors that lie on or within the margin</li>
+        </ul>
+        <p>Adjusting the margin width in the controls changes the distance between the hyperplane and margin boundaries, which directly affects the ||w|| value in the equations above.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Color Guide Modal -->
+  <div id="colors-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" id="close-colors">&times;</span>
+      <h2><i class="fas fa-palette"></i> Visualization Color Guide</h2>
+      
+      <div class="modal-section">
+        <h3>3D Visualization Elements</h3>
+        <p>This guide explains what each color represents in the 3D visualization:</p>
+        
+        <div class="color-guide">
+          <div class="color-item">
+            <div class="color-swatch" style="background: #8E2DE2;"></div>
+            <span>Hyperplane</span>
+          </div>
+          <div class="color-item">
+            <div class="color-swatch" style="background: #00B4DB;"></div>
+            <span>Upper Margin</span>
+          </div>
+          <div class="color-item">
+            <div class="color-swatch" style="background: #F37335;"></div>
+            <span>Lower Margin</span>
+          </div>
+          <div class="color-item">
+            <div class="color-swatch" style="background: #F37335;"></div>
+            <span>Class 1 Points</span>
+          </div>
+          <div class="color-item">
+            <div class="color-swatch" style="background: #00B4DB;"></div>
+            <span>Class -1 Points</span>
+          </div>
+          <div class="color-item">
+            <div class="color-swatch" style="background: #FDC830;"></div>
+            <span>Support Vectors</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="modal-section">
+        <h3>Detailed Explanation</h3>
+        
+        <h4>Hyperplane (Purple)</h4>
+        <p>The central purple plane represents the optimal decision boundary found by the SVM algorithm. This is the surface that separates the two classes with maximum margin.</p>
+        
+        <h4>Margin Planes (Blue and Orange)</h4>
+        <p>The two parallel planes (blue and orange) represent the margins on either side of the hyperplane. The distance between these planes and the hyperplane is equal to the margin width you set in the controls.</p>
+        
+        <h4>Data Points (Blue and Orange)</h4>
+        <p>The data points are colored according to their class:</p>
+        <ul style="margin-left: 1.5rem; line-height: 1.8;">
+          <li><strong>Orange points</strong> belong to Class 1 (y = +1)</li>
+          <li><strong>Blue points</strong> belong to Class -1 (y = -1)</li>
+        </ul>
+        
+        <h4>Support Vectors (Yellow)</h4>
+        <p>Support vectors are the data points that lie on or within the margin boundaries. These points are crucial because they "support" the position of the hyperplane. If you remove all other points, the hyperplane would remain the same as long as the support vectors stay in the same position.</p>
+        
+        <p>In this visualization, support vectors are enlarged and colored yellow to make them easily identifiable. As you adjust the margin width, notice how the number of support vectors changes.</p>
+      </div>
+      
+      <div class="modal-section">
+        <h3>Interactive Exploration Tips</h3>
+        <ul style="margin-left: 1.5rem; line-height: 1.8;">
+          <li>Rotate the view to see how the hyperplane separates the points in 3D space</li>
+          <li>Adjust the margin width to see how it affects the number of support vectors</li>
+          <li>Change the rotation and tilt angles to see how the hyperplane orientation affects classification</li>
+          <li>Add more points to see how the SVM maintains the maximum margin</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Global variables
+    let scene, camera, renderer, controls;
+    let hyperplane, points = [];
+    let supportVectors = [];
+    let isWireframe = false;
+    let marginWidth = 1.0;
+    let rotationAngle = 0;
+    let tiltAngle = 0;
+
+    // Initialize Three.js scene
+    function init() {
+      const container = document.getElementById('hyperplane-canvas');
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+
+      // Scene setup
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0f0c29);
+
+      // Camera setup
+      camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+      camera.position.set(5, 5, 5);
+
+      // Renderer setup
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(width, height);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      // Clear loading message and add renderer
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      // Controls
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.05;
+
+      // Lighting
+      const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+      scene.add(ambientLight);
+
+      const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+      directionalLight.position.set(10, 10, 5);
+      directionalLight.castShadow = true;
+      scene.add(directionalLight);
+
+      // Grid helper
+      const gridHelper = new THREE.GridHelper(10, 10, 0x444444, 0x222222);
+      scene.add(gridHelper);
+
+      // Axes helper
+      const axesHelper = new THREE.AxesHelper(3);
+      scene.add(axesHelper);
+
+      // Create hyperplane
+      createHyperplane();
+
+      // Create initial points
+      createPoints(20);
+
+      // Start animation loop
+      animate();
+
+      // Handle window resize
+      window.addEventListener('resize', onWindowResize);
+    }
+
+    // Create hyperplane
+    function createHyperplane() {
+      const geometry = new THREE.PlaneGeometry(8, 8);
+      const material = new THREE.MeshPhongMaterial({
+        color: 0x8E2DE2,
+        transparent: true,
+        opacity: 0.6,
+        side: THREE.DoubleSide,
+        wireframe: isWireframe
+      });
+
+      hyperplane = new THREE.Mesh(geometry, material);
+      hyperplane.rotation.x = -Math.PI / 2;
+      scene.add(hyperplane);
+
+      // Create margin planes
+      createMarginPlanes();
+    }
+
+    // Create margin planes
+    function createMarginPlanes() {
+      // Remove existing margin planes
+      scene.children = scene.children.filter(child => 
+        child.type !== 'Mesh' || !child.userData.isMarginPlane
+      );
+
+      const marginGeometry = new THREE.PlaneGeometry(8, 8);
+      const marginMaterial1 = new THREE.MeshPhongMaterial({
+        color: 0x00B4DB,
+        transparent: true,
+        opacity: 0.3,
+        side: THREE.DoubleSide,
+        wireframe: isWireframe
+      });
+      const marginMaterial2 = new THREE.MeshPhongMaterial({
+        color: 0xF37335,
+        transparent: true,
+        opacity: 0.3,
+        side: THREE.DoubleSide,
+        wireframe: isWireframe
+      });
+
+      const marginPlane1 = new THREE.Mesh(marginGeometry, marginMaterial1);
+      const marginPlane2 = new THREE.Mesh(marginGeometry, marginMaterial2);
+
+      marginPlane1.position.y = marginWidth;
+      marginPlane2.position.y = -marginWidth;
+      marginPlane1.rotation.x = -Math.PI / 2;
+      marginPlane2.rotation.x = -Math.PI / 2;
+
+      marginPlane1.userData.isMarginPlane = true;
+      marginPlane2.userData.isMarginPlane = true;
+
+      scene.add(marginPlane1);
+      scene.add(marginPlane2);
+    }
+
+    // Create data points
+    function createPoints(count) {
+      // Remove existing points
+      points.forEach(point => scene.remove(point));
+      points = [];
+
+      for (let i = 0; i < count; i++) {
+        const geometry = new THREE.SphereGeometry(0.1, 16, 16);
+        const material = new THREE.MeshPhongMaterial({
+          color: Math.random() > 0.5 ? 0xF37335 : 0x00B4DB
+        });
+
+        const point = new THREE.Mesh(geometry, material);
+        
+        // Position points around the hyperplane
+        const x = (Math.random() - 0.5) * 6;
+        const z = (Math.random() - 0.5) * 6;
+        const y = (Math.random() - 0.5) * 2 + (Math.random() > 0.5 ? marginWidth : -marginWidth);
+
+        point.position.set(x, y, z);
+        point.userData.class = y > 0 ? 1 : -1;
+        point.userData.isSupportVector = false;
+
+        scene.add(point);
+        points.push(point);
+      }
+
+      updateSupportVectors();
+      updateMetrics();
+    }
+
+    // Update support vectors
+    function updateSupportVectors() {
+      supportVectors = points.filter(point => {
+        const distance = Math.abs(point.position.y);
+        return distance <= marginWidth + 0.1;
+      });
+
+      // Update visual appearance of support vectors
+      points.forEach(point => {
+        if (supportVectors.includes(point)) {
+          point.material.color.setHex(0xFDC830);
+          point.scale.setScalar(1.5);
+          point.userData.isSupportVector = true;
+        } else {
+          point.material.color.setHex(point.userData.class > 0 ? 0xF37335 : 0x00B4DB);
+          point.scale.setScalar(1);
+          point.userData.isSupportVector = false;
+        }
+      });
+    }
+
+    // Update metrics
+    function updateMetrics() {
+      const supportVectorCount = supportVectors.length;
+      const totalPoints = points.length;
+      const accuracy = calculateAccuracy();
+
+      document.getElementById('info-support-vectors').textContent = supportVectorCount;
+      document.getElementById('info-accuracy').textContent = `${(accuracy * 100).toFixed(1)}%`;
+    }
+
+    // Calculate classification accuracy
+    function calculateAccuracy() {
+      let correct = 0;
+      points.forEach(point => {
+        const predictedClass = point.position.y > 0 ? 1 : -1;
+        if (predictedClass === point.userData.class) {
+          correct++;
+        }
+      });
+      return correct / points.length;
+    }
+
+    // Animation loop
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    // Handle window resize
+    function onWindowResize() {
+      const container = document.getElementById('hyperplane-canvas');
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+    }
+
+    // Modal control functions
+    function openModal(modalId) {
+      document.getElementById(modalId).style.display = 'block';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).style.display = 'none';
+      document.body.style.overflow = 'auto';
+    }
+
+    // Event listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      init();
+
+      // Margin slider
+      const marginSlider = document.getElementById('margin-slider');
+      const marginValue = document.getElementById('margin-value');
+      marginSlider.addEventListener('input', (e) => {
+        marginWidth = parseFloat(e.target.value);
+        marginValue.textContent = marginWidth.toFixed(1);
+        document.getElementById('info-margin').textContent = marginWidth.toFixed(1);
+        createMarginPlanes();
+        updateSupportVectors();
+        updateMetrics();
+      });
+
+      // Rotation slider
+      const rotationSlider = document.getElementById('rotation-slider');
+      const rotationValue = document.getElementById('rotation-value');
+      rotationSlider.addEventListener('input', (e) => {
+        rotationAngle = parseFloat(e.target.value);
+        rotationValue.textContent = `${rotationAngle}°`;
+        hyperplane.rotation.z = THREE.MathUtils.degToRad(rotationAngle);
+      });
+
+      // Tilt slider
+      const tiltSlider = document.getElementById('tilt-slider');
+      const tiltValue = document.getElementById('tilt-value');
+      tiltSlider.addEventListener('input', (e) => {
+        tiltAngle = parseFloat(e.target.value);
+        tiltValue.textContent = `${tiltAngle}°`;
+        hyperplane.rotation.x = THREE.MathUtils.degToRad(-90 + tiltAngle);
+      });
+
+      // Points slider
+      const pointsSlider = document.getElementById('points-slider');
+      const pointsValue = document.getElementById('points-value');
+      pointsSlider.addEventListener('input', (e) => {
+        const count = parseInt(e.target.value);
+        pointsValue.textContent = count;
+        createPoints(count);
+      });
+
+      // Add points button
+      document.getElementById('add-points-btn').addEventListener('click', () => {
+        const currentCount = points.length;
+        createPoints(currentCount + 5);
+        pointsSlider.value = currentCount + 5;
+        pointsValue.textContent = currentCount + 5;
+      });
+
+      // Clear points button
+      document.getElementById('clear-points-btn').addEventListener('click', () => {
+        createPoints(0);
+        pointsSlider.value = 0;
+        pointsValue.textContent = '0';
+      });
+
+      // Reset view button
+      document.getElementById('reset-view-btn').addEventListener('click', () => {
+        camera.position.set(5, 5, 5);
+        controls.reset();
+      });
+
+      // Toggle wireframe button
+      document.getElementById('toggle-wireframe-btn').addEventListener('click', () => {
+        isWireframe = !isWireframe;
+        hyperplane.material.wireframe = isWireframe;
+        
+        // Update margin planes
+        scene.children.forEach(child => {
+          if (child.userData.isMarginPlane) {
+            child.material.wireframe = isWireframe;
+          }
+        });
+        
+        // Update points
+        points.forEach(point => {
+          point.material.wireframe = isWireframe;
+        });
+      });
+
+      // Modal buttons
+      document.getElementById('instructions-btn').addEventListener('click', () => {
+        openModal('instructions-modal');
+      });
+
+      document.getElementById('algorithm-btn').addEventListener('click', () => {
+        openModal('algorithm-modal');
+      });
+
+      document.getElementById('colors-btn').addEventListener('click', () => {
+        openModal('colors-modal');
+      });
+
+      // Close modal buttons
+      document.getElementById('close-instructions').addEventListener('click', () => {
+        closeModal('instructions-modal');
+      });
+
+      document.getElementById('close-algorithm').addEventListener('click', () => {
+        closeModal('algorithm-modal');
+      });
+
+      document.getElementById('close-colors').addEventListener('click', () => {
+        closeModal('colors-modal');
+      });
+
+      // Close modals when clicking outside
+      window.addEventListener('click', (e) => {
+        if (e.target.classList.contains('modal')) {
+          closeModal(e.target.id);
+        }
+      });
+    });
+  </script>
+</body>  
+</html>

@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multi-class Strategies | SVM Learning Platform</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --color-primary: #8E2DE2;
+      --color-primary-light: #4A00E0;
+      --color-secondary: #00B4DB;
+      --color-accent: #F37335;
+      --color-accent2: #FDC830;
+      --color-accent3: #11998e;
+      --color-accent4: #38ef7d;
+      --color-accent5: #ED213A;
+      --background-dark: #0f0c29;
+      --background-light: #1a1a3a;
+      --text-light: #f8f9fa;
+      --text-lighter: #d1d1ff;
+      --card-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+      --card-shadow-hover: 0 25px 50px rgba(142, 45, 226, 0.6);
+      --transition-base: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, var(--background-dark) 0%, #24243e 100%);
+      color: var(--text-light);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    .header {
+      background: linear-gradient(135deg, rgba(15, 12, 41, 0.95) 0%, rgba(26, 26, 58, 0.95) 100%);
+      padding: 2rem;
+      text-align: center;
+      border-bottom: 1px solid rgba(142, 45, 226, 0.5);
+      backdrop-filter: blur(15px);
+    }
+
+    .back-button {
+      position: absolute;
+      top: 2rem;
+      left: 2rem;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: white;
+      padding: 1rem 2rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: var(--transition-base);
+      box-shadow: 0 10px 20px rgba(142, 45, 226, 0.5);
+    }
+
+    .back-button:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(142, 45, 226, 0.7);
+    }
+
+    .header h1 {
+      font-size: 3rem;
+      font-family: 'Montserrat', sans-serif;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-secondary), var(--color-accent));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1rem;
+    }
+
+    .header p {
+      font-size: 1.2rem;
+      color: var(--text-lighter);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .main-container {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 2rem;
+      padding: 2rem;
+      max-width: 1600px;
+      margin: 0 auto;
+      min-height: calc(100vh - 200px);
+    }
+
+    .visualization-container {
+      background: rgba(26, 26, 58, 0.7);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid rgba(142, 45, 226, 0.4);
+      box-shadow: var(--card-shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .strategy-tabs {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      background: rgba(15, 12, 41, 0.5);
+      padding: 1rem;
+      border-radius: 15px;
+      border: 1px solid rgba(142, 45, 226, 0.3);
+    }
+
+    .strategy-tab {
+      flex: 1;
+      background: rgba(142, 45, 226, 0.2);
+      border: 1px solid rgba(142, 45, 226, 0.4);
+      color: var(--text-light);
+      padding: 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: var(--transition-base);
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .strategy-tab:hover {
+      background: rgba(142, 45, 226, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .strategy-tab.active {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      border-color: var(--color-primary);
+      box-shadow: 0 10px 20px rgba(142, 45, 226, 0.5);
+    }
+
+    .canvas-wrapper {
+      background: rgba(15, 12, 41, 0.8);
+      border-radius: 15px;
+      padding: 1rem;
+      border: 1px solid rgba(142, 45, 226, 0.3);
+      margin-bottom: 2rem;
+    }
+
+    .canvas-wrapper h3 {
+      color: var(--color-primary);
+      margin-bottom: 1rem;
+      text-align: center;
+      font-size: 1.2rem;
+    }
+
+    #classification-canvas {
+      width: 100%;
+      height: 400px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(15, 12, 41, 0.9) 0%, rgba(26, 26, 58, 0.9) 100%);
+    }
+
+    .controls-panel {
+      background: rgba(26, 26, 58, 0.7);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid rgba(142, 45, 226, 0.4);
+      box-shadow: var(--card-shadow);
+      height: fit-content;
+    }
+
+    .control-group {
+      margin-bottom: 2rem;
+    }
+
+    .control-group h3 {
+      color: var(--color-primary);
+      margin-bottom: 1rem;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .slider-container {
+      margin-bottom: 1rem;
+    }
+
+    .slider-container label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: var(--text-lighter);
+      font-weight: 500;
+    }
+
+    .slider {
+      width: 100%;
+      height: 8px;
+      border-radius: 5px;
+      background: rgba(142, 45, 226, 0.3);
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(142, 45, 226, 0.5);
+    }
+
+    .value-display {
+      background: rgba(142, 45, 226, 0.2);
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 600;
+      color: var(--color-primary);
+      border: 1px solid rgba(142, 45, 226, 0.3);
+      margin-top: 0.5rem;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .control-btn {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: white;
+      border: none;
+      padding: 0.8rem 1.5rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition-base);
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .control-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(142, 45, 226, 0.5);
+    }
+
+    .control-btn.secondary {
+      background: linear-gradient(135deg, var(--color-accent), var(--color-accent2));
+    }
+
+    .info-panel {
+      background: rgba(26, 26, 58, 0.7);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid rgba(142, 45, 226, 0.4);
+      box-shadow: var(--card-shadow);
+      margin-bottom: 2rem;
+    }
+
+    .info-panel h3 {
+      color: var(--color-primary);
+      margin-bottom: 1rem;
+      font-size: 1.3rem;
+    }
+
+    .info-panel p {
+      color: var(--text-lighter);
+      line-height: 1.8;
+      margin-bottom: 1rem;
+    }
+
+    .strategy-explanation {
+      background: rgba(142, 45, 226, 0.1);
+      padding: 1rem;
+      border-radius: 10px;
+      border: 1px solid rgba(142, 45, 226, 0.3);
+      margin: 1rem 0;
+    }
+
+    .strategy-explanation h4 {
+      color: var(--color-accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      background: rgba(15, 12, 41, 0.5);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .comparison-table th, .comparison-table td {
+      padding: 0.8rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(142, 45, 226, 0.2);
+    }
+
+    .comparison-table th {
+      background: rgba(142, 45, 226, 0.2);
+      color: var(--color-primary);
+      font-weight: 600;
+    }
+
+    .comparison-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .comparison-table tr:hover {
+      background: rgba(142, 45, 226, 0.1);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .metric {
+      background: rgba(142, 45, 226, 0.1);
+      padding: 1rem;
+      border-radius: 10px;
+      border: 1px solid rgba(142, 45, 226, 0.2);
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 0.9rem;
+      color: var(--text-lighter);
+      margin-bottom: 0.5rem;
+    }
+
+    .metric-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+
+    .manual-section {
+      background: rgba(26, 26, 58, 0.7);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid rgba(142, 45, 226, 0.4);
+      box-shadow: var(--card-shadow);
+      margin-bottom: 2rem;
+      display: none; /* Initially hidden */
+    }
+
+    .manual-section.active {
+      display: block; /* Show when active */
+    }
+
+    .manual-section h3 {
+      color: var(--color-primary);
+      margin-bottom: 1.5rem;
+      font-size: 1.5rem;
+      border-bottom: 2px solid rgba(142, 45, 226, 0.5);
+      padding-bottom: 0.5rem;
+    }
+
+    .manual-section h4 {
+      color: var(--color-accent);
+      margin: 1.5rem 0 1rem;
+      font-size: 1.2rem;
+    }
+
+    .manual-section ul {
+      margin-left: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .manual-section li {
+      margin-bottom: 0.5rem;
+      color: var(--text-lighter);
+    }
+
+    .color-guide {
+      background: rgba(26, 26, 58, 0.7);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid rgba(142, 45, 226, 0.4);
+      box-shadow: var(--card-shadow);
+      display: none; /* Initially hidden */
+    }
+
+    .color-guide.active {
+      display: block; /* Show when active */
+    }
+
+    .color-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding: 0.8rem;
+      border-radius: 8px;
+      background: rgba(15, 12, 41, 0.5);
+    }
+
+    .color-swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      margin-right: 1rem;
+      border: 2px solid white;
+    }
+
+    .color-info h4 {
+      color: var(--text-light);
+      margin-bottom: 0.3rem;
+    }
+
+    .color-info p {
+      color: var(--text-lighter);
+      font-size: 0.9rem;
+    }
+
+    .real-world-example {
+      background: rgba(142, 45, 226, 0.1);
+      padding: 1rem;
+      border-radius: 10px;
+      border-left: 4px solid var(--color-accent);
+      margin: 1rem 0;
+    }
+
+    .real-world-example h5 {
+      color: var(--color-accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .toggle-btn {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: white;
+      border: none;
+      padding: 0.8rem 1.5rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition-base);
+      width: 100%;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .toggle-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(142, 45, 226, 0.5);
+    }
+
+    .toggle-btn .icon {
+      transition: transform 0.3s ease;
+    }
+
+    .toggle-btn.active .icon {
+      transform: rotate(180deg);
+    }
+
+    @media (max-width: 1200px) {
+      .main-container {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 2.5rem;
+      }
+      
+      .main-container {
+        padding: 1rem;
+      }
+      
+      .back-button {
+        position: relative;
+        top: auto;
+        left: auto;
+        margin-bottom: 1rem;
+        display: inline-block;
+      }
+      
+      .strategy-tabs {
+        flex-direction: column;
+      }
+      
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <a href="index.html" class="back-button">
+      <i class="fas fa-arrow-left"></i> Back to Platform
+    </a>
+    <h1>Multi-class Strategies</h1>
+    <p>Compare one-vs-one and one-vs-rest approaches with interactive classification examples</p>
+  </div>
+
+  <div class="main-container">
+    <div class="visualization-container">
+      <div class="strategy-tabs">
+        <div class="strategy-tab active" data-strategy="one-vs-one">
+          <i class="fas fa-exchange-alt"></i> One-vs-One
+        </div>
+        <div class="strategy-tab" data-strategy="one-vs-rest">
+          <i class="fas fa-star"></i> One-vs-Rest
+        </div>
+      </div>
+
+      <div class="canvas-wrapper">
+        <h3><i class="fas fa-chart-scatter"></i> Classification Visualization</h3>
+        <canvas id="classification-canvas"></canvas>
+      </div>
+      
+      <button class="toggle-btn" id="manual-toggle">
+        <span><i class="fas fa-book"></i> Instruction Manual</span>
+        <span class="icon"><i class="fas fa-chevron-down"></i></span>
+      </button>
+      
+      <div class="manual-section" id="manual-section">
+        <h3><i class="fas fa-book"></i> Instruction Manual</h3>
+        
+        <h4>How Multi-class SVM Works</h4>
+        <p>Support Vector Machines (SVMs) are fundamentally binary classifiers, but we can extend them to multi-class problems using two main strategies:</p>
+        
+        <div class="strategy-explanation">
+          <h4>One-vs-One (OvO)</h4>
+          <p>This approach creates a binary classifier for every pair of classes. For N classes, it builds N×(N-1)/2 classifiers. Each classifier is trained on data from its two corresponding classes.</p>
+          <div class="real-world-example">
+            <h5>Real-world Example:</h5>
+            <p>Imagine classifying fruits into apples, oranges, and bananas. OvO would create three classifiers: apples vs oranges, apples vs bananas, and oranges vs bananas.</p>
+          </div>
+        </div>
+        
+        <div class="strategy-explanation">
+          <h4>One-vs-Rest (OvR)</h4>
+          <p>This approach creates one classifier per class, with the samples of that class as positive samples and all other samples as negatives. For N classes, it builds N classifiers.</p>
+          <div class="real-world-example">
+            <h5>Real-world Example:</h5>
+            <p>Using the same fruit example, OvR would create three classifiers: apples vs (oranges+bananas), oranges vs (apples+bananas), and bananas vs (apples+oranges).</p>
+          </div>
+        </div>
+        
+        <h4>Why We Need Multi-class Strategies</h4>
+        <p>Most real-world classification problems involve more than two classes. Multi-class strategies allow us to:</p>
+        <ul>
+          <li>Solve practical problems with multiple categories (e.g., digit recognition, object classification)</li>
+          <li>Leverage the power of SVMs for complex decision boundaries</li>
+          <li>Handle cases where binary classification isn't sufficient</li>
+        </ul>
+        
+        <h4>When to Use Each Strategy</h4>
+        <p><strong>One-vs-One is preferred when:</strong></p>
+        <ul>
+          <li>You have a small number of classes (to avoid too many classifiers)</li>
+          <li>Class distributions are balanced</li>
+          <li>You need precise decision boundaries between each pair</li>
+          <li>Training time is less critical than accuracy</li>
+        </ul>
+        
+        <p><strong>One-vs-Rest is preferred when:</strong></p>
+        <ul>
+          <li>You have many classes (to avoid combinatorial explosion)</li>
+          <li>Some classes are significantly larger than others</li>
+          <li>Training efficiency is important</li>
+          <li>You can tolerate some ambiguity in decision regions</li>
+        </ul>
+        
+        <h4>Importance in Machine Learning</h4>
+        <p>Multi-class classification is fundamental to many applications:</p>
+        <ul>
+          <li><strong>Computer Vision:</strong> Object recognition, facial expression classification</li>
+          <li><strong>Natural Language Processing:</strong> Sentiment analysis, topic classification</li>
+          <li><strong>Healthcare:</strong> Disease classification based on symptoms</li>
+          <li><strong>Finance:</strong> Risk category classification</li>
+        </ul>
+      </div>
+      
+      <div class="info-panel">
+        <h3><i class="fas fa-balance-scale"></i> Strategy Comparison</h3>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>One-vs-One</th>
+              <th>One-vs-Rest</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Number of Classifiers</td>
+              <td id="ovo-classifiers">6</td>
+              <td id="ovr-classifiers">4</td>
+            </tr>
+            <tr>
+              <td>Training Complexity</td>
+              <td>Higher (more classifiers)</td>
+              <td>Lower (fewer classifiers)</td>
+            </tr>
+            <tr>
+              <td>Best For</td>
+              <td>Smaller datasets, balanced classes</td>
+              <td>Larger datasets, imbalanced classes</td>
+            </tr>
+            <tr>
+              <td>Decision Boundary</td>
+              <td>More precise</td>
+              <td>Potentially ambiguous regions</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="controls-panel">
+      <div class="control-group">
+        <h3><i class="fas fa-sliders-h"></i> Data Controls</h3>
+        
+        <div class="slider-container">
+          <label for="classes-slider">Number of Classes</label>
+          <input type="range" id="classes-slider" class="slider" min="3" max="6" step="1" value="4">
+          <div class="value-display" id="classes-value">4</div>
+        </div>
+
+        <div class="slider-container">
+          <label for="points-slider">Points per Class</label>
+          <input type="range" id="points-slider" class="slider" min="20" max="100" step="10" value="50">
+          <div class="value-display" id="points-value">50</div>
+        </div>
+
+        <div class="slider-container">
+          <label for="overlap-slider">Class Overlap</label>
+          <input type="range" id="overlap-slider" class="slider" min="0" max="0.5" step="0.1" value="0.2">
+          <div class="value-display" id="overlap-value">0.2</div>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <h3><i class="fas fa-mouse-pointer"></i> Visualization Controls</h3>
+        
+        <div class="button-group">
+          <button class="control-btn" id="generate-data-btn">
+            <i class="fas fa-random"></i> Generate Data
+          </button>
+          <button class="control-btn secondary" id="animate-btn">
+            <i class="fas fa-play"></i> Animate
+          </button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <h3><i class="fas fa-chart-bar"></i> Performance Metrics</h3>
+        
+        <div class="metrics-grid">
+          <div class="metric">
+            <div class="metric-label">Accuracy</div>
+            <div class="metric-value" id="accuracy-value">0.85</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Training Time</div>
+            <div class="metric-value" id="time-value">0.12s</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Classifiers</div>
+            <div class="metric-value" id="classifiers-value">6</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Memory Usage</div>
+            <div class="metric-value" id="memory-value">2.1MB</div>
+          </div>
+        </div>
+      </div>
+      
+      <button class="toggle-btn" id="color-guide-toggle">
+        <span><i class="fas fa-palette"></i> Color Guide</span>
+        <span class="icon"><i class="fas fa-chevron-down"></i></span>
+      </button>
+      
+      <div class="color-guide" id="color-guide">
+        <h3><i class="fas fa-palette"></i> Color Guide</h3>
+        
+        <div class="color-item">
+          <div class="color-swatch" style="background: #8E2DE2;"></div>
+          <div class="color-info">
+            <h4>Primary Class (Purple)</h4>
+            <p>Represents the first class in classification. In medical diagnosis, this might represent healthy patients.</p>
+          </div>
+        </div>
+        
+        <div class="color-item">
+          <div class="color-swatch" style="background: #00B4DB;"></div>
+          <div class="color-info">
+            <h4>Secondary Class (Blue)</h4>
+            <p>Represents the second class. In a traffic light system, this might represent "caution" states.</p>
+          </div>
+        </div>
+        
+        <div class="color-item">
+          <div class="color-swatch" style="background: #F37335;"></div>
+          <div class="color-info">
+            <h4>Tertiary Class (Orange)</h4>
+            <p>Represents the third class. In sentiment analysis, this might represent neutral sentiment.</p>
+          </div>
+        </div>
+        
+        <div class="color-item">
+          <div class="color-swatch" style="background: #FDC830;"></div>
+          <div class="color-info">
+            <h4>Quaternary Class (Yellow)</h4>
+            <p>Represents the fourth class. In weather prediction, this might represent partly cloudy conditions.</p>
+          </div>
+        </div>
+        
+        <div class="color-item">
+          <div class="color-swatch" style="background: #ED213A;"></div>
+          <div class="color-info">
+            <h4>Alert Class (Red)</h4>
+            <p>Used for important or warning classes. In fraud detection, this would represent fraudulent transactions.</p>
+          </div>
+        </div>
+        
+        <div class="color-item">
+          <div class="color-swatch" style="background: #38ef7d;"></div>
+          <div class="color-info">
+            <h4>Positive Class (Green)</h4>
+            <p>Often represents positive outcomes. In spam detection, this would represent legitimate emails.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Global variables
+    let canvas, ctx;
+    let data = [];
+    let currentStrategy = 'one-vs-one';
+    let numClasses = 4;
+    let pointsPerClass = 50;
+    let overlap = 0.2;
+    let isAnimating = false;
+
+    // Class colors
+    const classColors = ['#8E2DE2', '#00B4DB', '#F37335', '#FDC830', '#ED213A', '#38ef7d'];
+
+    // Initialize canvas
+    function initCanvas() {
+      canvas = document.getElementById('classification-canvas');
+      ctx = canvas.getContext('2d');
+      
+      // Set canvas dimensions to match its display size
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      
+      // Generate initial data and draw
+      generateData();
+      drawClassification();
+    }
+
+    // Generate multi-class data
+    function generateData() {
+      data = [];
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2;
+      
+      for (let classIndex = 0; classIndex < numClasses; classIndex++) {
+        const angle = (classIndex / numClasses) * 2 * Math.PI;
+        const radius = Math.min(canvas.width, canvas.height) * 0.2;
+        const classCenterX = centerX + Math.cos(angle) * radius;
+        const classCenterY = centerY + Math.sin(angle) * radius;
+        
+        for (let i = 0; i < pointsPerClass; i++) {
+          const pointRadius = radius * 0.3 + Math.random() * radius * 0.3;
+          const pointAngle = Math.random() * 2 * Math.PI;
+          const x = classCenterX + Math.cos(pointAngle) * pointRadius + (Math.random() - 0.5) * overlap * radius;
+          const y = classCenterY + Math.sin(pointAngle) * pointRadius + (Math.random() - 0.5) * overlap * radius;
+          
+          data.push({ x, y, class: classIndex });
+        }
+      }
+    }
+
+    // Draw classification visualization
+    function drawClassification() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      // Draw grid
+      drawGrid();
+      
+      // Draw decision boundaries based on strategy
+      if (currentStrategy === 'one-vs-one') {
+        drawOneVsOneBoundaries();
+      } else {
+        drawOneVsRestBoundaries();
+      }
+      
+      // Draw points
+      drawPoints();
+      
+      // Update metrics
+      updateMetrics();
+    }
+
+    // Draw grid
+    function drawGrid() {
+      ctx.strokeStyle = 'rgba(142, 45, 226, 0.2)';
+      ctx.lineWidth = 1;
+      
+      for (let i = 0; i <= 10; i++) {
+        const x = (i / 10) * canvas.width;
+        const y = (i / 10) * canvas.height;
+        
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+        
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+      }
+    }
+
+    // Draw one-vs-one decision boundaries
+    function drawOneVsOneBoundaries() {
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2;
+      const radius = Math.min(canvas.width, canvas.height) * 0.2;
+      
+      for (let i = 0; i < numClasses; i++) {
+        for (let j = i + 1; j < numClasses; j++) {
+          const angle1 = (i / numClasses) * 2 * Math.PI;
+          const angle2 = (j / numClasses) * 2 * Math.PI;
+          
+          const x1 = centerX + Math.cos(angle1) * radius;
+          const y1 = centerY + Math.sin(angle1) * radius;
+          const x2 = centerX + Math.cos(angle2) * radius;
+          const y2 = centerY + Math.sin(angle2) * radius;
+          
+          // Draw boundary line
+          ctx.strokeStyle = 'rgba(142, 45, 226, 0.6)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 5]);
+          
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+          
+          ctx.setLineDash([]);
+        }
+      }
+    }
+
+    // Draw one-vs-rest decision boundaries
+    function drawOneVsRestBoundaries() {
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2;
+      const radius = Math.min(canvas.width, canvas.height) * 0.2;
+      
+      for (let i = 0; i < numClasses; i++) {
+        const angle = (i / numClasses) * 2 * Math.PI;
+        
+        // Draw circular boundary
+        ctx.strokeStyle = classColors[i];
+        ctx.lineWidth = 3;
+        
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+        ctx.stroke();
+        
+        // Fill region
+        ctx.fillStyle = classColors[i] + '20';
+        ctx.fill();
+      }
+    }
+
+    // Draw points
+    function drawPoints() {
+      data.forEach(point => {
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, 6, 0, 2 * Math.PI);
+        ctx.fillStyle = classColors[point.class];
+        ctx.fill();
+        ctx.strokeStyle = 'white';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+    }
+
+    // Update metrics
+    function updateMetrics() {
+      const classifiers = currentStrategy === 'one-vs-one' ? 
+        (numClasses * (numClasses - 1)) / 2 : numClasses;
+      
+      const accuracy = currentStrategy === 'one-vs-one' ? 0.85 : 0.82;
+      const time = currentStrategy === 'one-vs-one' ? 0.12 : 0.08;
+      const memory = currentStrategy === 'one-vs-one' ? 2.1 : 1.8;
+      
+      document.getElementById('accuracy-value').textContent = accuracy.toFixed(2);
+      document.getElementById('time-value').textContent = time.toFixed(2) + 's';
+      document.getElementById('classifiers-value').textContent = classifiers;
+      document.getElementById('memory-value').textContent = memory.toFixed(1) + 'MB';
+      
+      // Update comparison table
+      document.getElementById('ovo-classifiers').textContent = (numClasses * (numClasses - 1)) / 2;
+      document.getElementById('ovr-classifiers').textContent = numClasses;
+    }
+
+    // Toggle sections
+    function toggleSection(sectionId, btnId) {
+      const section = document.getElementById(sectionId);
+      const btn = document.getElementById(btnId);
+      
+      btn.addEventListener('click', () => {
+        section.classList.toggle('active');
+        btn.classList.toggle('active');
+      });
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      initCanvas();
+      
+      // Initialize toggle buttons
+      toggleSection('manual-section', 'manual-toggle');
+      toggleSection('color-guide', 'color-guide-toggle');
+
+      // Event listeners
+      document.querySelectorAll('.strategy-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.strategy-tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          currentStrategy = tab.dataset.strategy;
+          drawClassification();
+        });
+      });
+
+      document.getElementById('classes-slider').addEventListener('input', (e) => {
+        numClasses = parseInt(e.target.value);
+        document.getElementById('classes-value').textContent = numClasses;
+        generateData();
+        drawClassification();
+      });
+
+      document.getElementById('points-slider').addEventListener('input', (e) => {
+        pointsPerClass = parseInt(e.target.value);
+        document.getElementById('points-value').textContent = pointsPerClass;
+        generateData();
+        drawClassification();
+      });
+
+      document.getElementById('overlap-slider').addEventListener('input', (e) => {
+        overlap = parseFloat(e.target.value);
+        document.getElementById('overlap-value').textContent = overlap.toFixed(1);
+        generateData();
+        drawClassification();
+      });
+
+      document.getElementById('generate-data-btn').addEventListener('click', () => {
+        generateData();
+        drawClassification();
+      });
+
+      document.getElementById('animate-btn').addEventListener('click', () => {
+        isAnimating = !isAnimating;
+        const btn = document.getElementById('animate-btn');
+        if (isAnimating) {
+          btn.innerHTML = '<i class="fas fa-pause"></i> Pause';
+          // Add animation logic here
+        } else {
+          btn.innerHTML = '<i class="fas fa-play"></i> Animate';
+        }
+      });
+
+      // Handle window resize
+      window.addEventListener('resize', () => {
+        initCanvas();
+      });
+    });
+  </script>
+</body>
+</html>
